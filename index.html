@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>廚房裡的科學：小小探險家（國小三年級自然科 RPG）</title>
+  <!-- 載入 Tailwind CSS 與 Google Fonts 圓體字型，讓國小學童閱讀更友善 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* 全局字體與禁止手機雙擊縮放、選取文字，提升遊戲手感 */
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #fef3c7; /* 溫暖奶油黃背景 */
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    /* 遊戲按鈕立體按壓質感 */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+    }
+
+    /* Canvas 響應式外框 */
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 1rem;
+      background-color: #fde68a;
+    }
+
+    /* 浮動動畫（用於提示泡泡與獎章） */
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatBounce 1.6s ease-in-out infinite;
+    }
+
+    /* 虛擬搖桿按鈕樣式 */
+    .dpad-btn {
+      background: linear-gradient(145deg, #ffffff, #f3f4f6);
+      box-shadow: 0 4px 0 #d1d5db, 0 6px 10px rgba(0,0,0,0.12);
+      border: 2px solid #e5e7eb;
+    }
+    .dpad-btn:active, .dpad-btn.active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #d1d5db;
+      background: #fef08a;
+      border-color: #f59e0b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-2 sm:p-4 text-stone-800">
+
+  <!-- ===================================================================== -->
+  <!-- 畫面 1：首頁歡迎與設定畫面 (Start Screen)                               -->
+  <!-- ===================================================================== -->
+  <div id="screen-start" class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-8 text-center relative overflow-hidden">
+    <!-- 頂部裝飾彩帶 -->
+    <div class="absolute top-0 left-0 w-full h-3 bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-400"></div>
+
+    <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-800 px-4 py-1.5 rounded-full text-sm font-bold mb-3 border border-amber-300">
+      <span>🔬 國小三年級自然領域・第四單元</span>
+    </div>
+
+    <h1 class="text-3xl sm:text-4xl font-black text-amber-600 tracking-wide mb-2 drop-shadow-sm">
+      廚房裡的科學：小小探險家
+    </h1>
+    <p class="text-stone-600 text-base sm:text-lg font-medium mb-6">
+      走進魔法廚房，觀察神秘粉末、進行溶解實驗、破解酸鹼變色之謎！
+    </p>
+
+    <!-- 角色與三大主題預覽卡片 -->
+    <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6 bg-amber-50 p-4 rounded-2xl border-2 border-amber-200">
+      <div class="flex flex-col items-center p-2 bg-white rounded-xl shadow-sm">
+        <span class="text-3xl sm:text-4xl mb-1">🧂</span>
+        <span class="font-bold text-xs sm:text-sm text-amber-700">第一關</span>
+        <span class="text-xs text-stone-500">調料罐大搜查</span>
+      </div>
+      <div class="flex flex-col items-center p-2 bg-white rounded-xl shadow-sm">
+        <span class="text-3xl sm:text-4xl mb-1">🧪</span>
+        <span class="font-bold text-xs sm:text-sm text-sky-700">第二關</span>
+        <span class="text-xs text-stone-500">魔法溶解實驗</span>
+      </div>
+      <div class="flex flex-col items-center p-2 bg-white rounded-xl shadow-sm">
+        <span class="text-3xl sm:text-4xl mb-1">🥬</span>
+        <span class="font-bold text-xs sm:text-sm text-purple-700">第三關</span>
+        <span class="text-xs text-stone-500">酸鹼變色偵探</span>
+      </div>
+    </div>
+
+    <!-- 玩家名字輸入框 -->
+    <div class="max-w-sm mx-auto mb-6 text-left">
+      <label for="player-name-input" class="block text-sm font-bold text-stone-700 mb-1.5">
+        🧑‍🔬 請輸入小小科學家的名字：
+      </label>
+      <input
+        type="text"
+        id="player-name-input"
+        maxlength="12"
+        placeholder="例如：陳小華（未填則為小小科學家）"
+        class="w-full px-4 py-3 rounded-xl border-2 border-amber-300 focus:border-amber-500 focus:outline-none text-base font-bold text-stone-800 bg-amber-50/50"
+      />
+    </div>
+
+    <!-- 操作說明提示 -->
+    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 mb-6 text-xs sm:text-sm text-sky-900 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-6">
+      <span>⌨️ <strong>電腦操作：</strong>方向鍵 / WASD 移動，空白鍵互動</span>
+      <span>📱 <strong>平板手機：</strong>點擊螢幕方向鈕移動與互動</span>
+    </div>
+
+    <!-- 開始冒險主按鈕 -->
+    <button
+      id="btn-start-game"
+      class="btn-3d w-full sm:w-auto px-10 py-4 bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 text-white font-black text-xl rounded-2xl shadow-[0_5px_0_#065f46] cursor-pointer mb-4"
+    >
+      🚀 進入廚房探險！
+    </button>
+
+    <!-- 老師工具與重置進度區 -->
+    <div class="pt-4 border-t border-stone-200 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+      <button id="btn-reset-progress" class="px-3 py-1.5 rounded-lg bg-stone-100 hover:bg-rose-100 hover:text-rose-700 font-medium transition cursor-pointer">
+        🗑️ 重置遊戲紀錄
+      </button>
+      <button id="btn-download-html" class="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold transition cursor-pointer">
+        💾 下載完整單檔 (index.html) 部署 GitHub Pages
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 畫面 2：2D RPG 廚房地圖探索主畫面 (Game World Screen)                  -->
+  <!-- ===================================================================== -->
+  <div id="screen-game" class="hidden w-full max-w-4xl flex flex-col gap-3">
+
+    <!-- 頂部狀態列 (HUD) -->
+    <header class="bg-white rounded-2xl shadow-md border-2 border-amber-300 px-3 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- 玩家名稱與總星數 -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-amber-100 border-2 border-amber-400 flex items-center justify-center text-xl shadow-inner">
+          🧑‍🔬
+        </div>
+        <div>
+          <div id="hud-player-name" class="font-black text-stone-800 text-sm sm:text-base leading-tight">小小科學家</div>
+          <div class="flex items-center gap-1 text-amber-500 font-bold text-xs sm:text-sm">
+            <span>⭐ 總星星數：</span>
+            <span id="hud-total-stars" class="text-amber-600 font-black">0 / 9</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三大關卡進度徽章 -->
+      <div id="hud-stage-badges" class="flex items-center gap-1.5 sm:gap-2">
+        <!-- 由 JS 動態更新狀態 -->
+      </div>
+
+      <!-- 功能按鈕：榮譽證書、音效開關、回首頁 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-open-cert" class="hidden px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold text-xs sm:text-sm shadow cursor-pointer animate-pulse">
+          🏆 領取證書
+        </button>
+        <button id="btn-toggle-sound" title="切換音效" class="p-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-sm cursor-pointer">
+          🔊
+        </button>
+        <button id="btn-back-home" title="返回首頁" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs sm:text-sm cursor-pointer">
+          🏠 首頁
+        </button>
+      </div>
+    </header>
+
+    <!-- 2D RPG 遊戲畫布容器 -->
+    <div class="relative w-full aspect-[16/10] max-h-[62vh] bg-amber-200 rounded-2xl shadow-xl border-4 border-amber-500 overflow-hidden">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- 靠近關卡物件時的浮動互動提示泡泡 -->
+      <div id="interact-prompt" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-10 pointer-events-auto">
+        <button id="btn-prompt-interact" class="animate-float px-5 py-2.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-sm sm:text-base shadow-lg border-2 border-white flex items-center gap-2 cursor-pointer">
+          <span id="prompt-icon">🔍</span>
+          <span id="prompt-text">按空白鍵或點擊進行實驗！</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 底部任務引導列 + 手機/平板虛擬方向鍵 (D-Pad) -->
+    <div class="bg-white rounded-2xl shadow-md border-2 border-amber-300 p-3 sm:px-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <!-- 任務引導文字 -->
+      <div class="flex-1 text-center sm:text-left">
+        <div class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-0.5">📋 目前探險任務</div>
+        <div id="mission-guide-text" class="text-sm sm:text-base font-bold text-stone-700">
+          請移動小科學家前往廚房中島，調查神秘的【調料罐】！
+        </div>
+      </div>
+
+      <!-- 螢幕虛擬控制區（支援觸控長按移動與互動） -->
+      <div class="flex items-center gap-4 select-none">
+        <!-- 十字方向鍵 -->
+        <div class="grid grid-cols-3 gap-1.5 w-32 h-32">
+          <div></div>
+          <button data-dir="up" class="dpad-btn rounded-xl flex items-center justify-center text-lg font-black text-stone-700">▲</button>
+          <div></div>
+          <button data-dir="left" class="dpad-btn rounded-xl flex items-center justify-center text-lg font-black text-stone-700">◀</button>
+          <div class="rounded-xl bg-stone-100 flex items-center justify-center text-xs text-stone-400 font-bold">移動</div>
+          <button data-dir="right" class="dpad-btn rounded-xl flex items-center justify-center text-lg font-black text-stone-700">▶</button>
+          <div></div>
+          <button data-dir="down" class="dpad-btn rounded-xl flex items-center justify-center text-lg font-black text-stone-700">▼</button>
+          <div></div>
+        </div>
+
+        <!-- 互動實驗大按鈕 -->
+        <button id="btn-mobile-action" class="btn-3d w-20 h-20 rounded-full bg-gradient-to-b from-amber-400 to-orange-500 text-white font-black text-sm shadow-[0_4px_0_#b45309] border-2 border-white flex flex-col items-center justify-center cursor-pointer">
+          <span class="text-2xl">🔬</span>
+          <span>實驗</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 彈窗 1：關卡答題挑戰視窗 (Quiz Modal)                                 -->
+  <!-- ===================================================================== -->
+  <div id="modal-quiz" class="hidden fixed inset-0 z-50 bg-stone-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-xl bg-white rounded-3xl shadow-2xl border-4 border-amber-400 overflow-hidden flex flex-col max-h-[92vh]">
+
+      <!-- 關卡頂部標題列 -->
+      <div id="quiz-header" class="bg-gradient-to-r from-amber-500 to-orange-500 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <span id="quiz-stage-badge" class="text-xs font-bold bg-white/25 px-2.5 py-0.5 rounded-full">第一關</span>
+          <h2 id="quiz-stage-title" class="text-lg sm:text-xl font-black mt-0.5">調料罐大搜查</h2>
+        </div>
+        <!-- 愛心生命值 -->
+        <div class="flex flex-col items-end">
+          <div id="quiz-hearts" class="text-xl tracking-widest">❤️❤️❤️</div>
+          <span id="quiz-progress" class="text-xs font-bold text-amber-100 mt-0.5">第 1 / 3 題</span>
+        </div>
+      </div>
+
+      <!-- 題目與選項捲動區 -->
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1">
+        <!-- 題目情境圖示與題幹 -->
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-5 flex items-start gap-3.5">
+          <div id="quiz-question-icon" class="text-4xl sm:text-5xl bg-white p-2.5 rounded-2xl shadow-sm border border-amber-200 shrink-0">
+            🧂
+          </div>
+          <p id="quiz-question-text" class="text-base sm:text-lg font-bold text-stone-800 leading-relaxed">
+            題目載入中...
+          </p>
+        </div>
+
+        <!-- 三個作答選項按鈕 -->
+        <div id="quiz-options-container" class="flex flex-col gap-3">
+          <!-- 由 JS 動態產生選項按鈕 -->
+        </div>
+
+        <!-- 科學小博士即時解析回饋區（作答後顯示） -->
+        <div id="quiz-feedback-box" class="hidden mt-5 rounded-2xl p-4 border-2 transition-all">
+          <div class="flex items-center gap-2 font-black text-base sm:text-lg mb-1" id="feedback-title">
+            <span>✅ 答對了！</span>
+          </div>
+          <p id="feedback-explanation" class="text-sm sm:text-base text-stone-700 leading-relaxed mb-4">
+            解析說明文字...
+          </p>
+          <button id="btn-next-question" class="btn-3d w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-base shadow-[0_4px_0_#065f46] cursor-pointer">
+            下一題 ➔
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部放棄離開按鈕 -->
+      <div class="bg-stone-50 px-5 py-2.5 border-t border-stone-200 flex justify-between items-center">
+        <span class="text-xs text-stone-500 font-medium">💡 仔細閱讀題目，活用自然課學到的知識喔！</span>
+        <button id="btn-quit-quiz" class="text-xs font-bold text-stone-500 hover:text-rose-600 px-2 py-1 rounded cursor-pointer">
+          ✖ 暫時離開實驗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 彈窗 2：關卡結算畫面 (Stage Result Modal)                             -->
+  <!-- ===================================================================== -->
+  <div id="modal-result" class="hidden fixed inset-0 z-50 bg-stone-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-8 text-center">
+      <div id="result-badge-icon" class="text-6xl mb-2 animate-float">🎉</div>
+      <h2 id="result-title" class="text-2xl sm:text-3xl font-black text-amber-600 mb-1">實驗大成功！</h2>
+      <p id="result-subtitle" class="text-sm sm:text-base font-bold text-stone-600 mb-4">你已經掌握這個單元的科學秘密囉！</p>
+
+      <!-- 星星評價展示 -->
+      <div id="result-stars" class="text-4xl sm:text-5xl tracking-widest my-4 py-3 bg-amber-50 rounded-2xl border-2 border-amber-200">
+        ⭐⭐⭐
+      </div>
+
+      <!-- 科學筆記總結 -->
+      <div id="result-summary" class="text-sm text-stone-700 bg-sky-50 border border-sky-200 rounded-xl p-3.5 mb-6 text-left leading-relaxed">
+        本關重點回顧...
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="btn-retry-stage" class="btn-3d flex-1 py-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-base border-2 border-amber-300 cursor-pointer">
+          🔄 再挑戰一次
+        </button>
+        <button id="btn-continue-explore" class="btn-3d flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-base shadow-[0_4px_0_#065f46] cursor-pointer">
+          🗺️ 繼續探索廚房
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 彈窗 3：小小廚房科學家榮譽證書 (Certificate Modal)                     -->
+  <!-- ===================================================================== -->
+  <div id="modal-certificate" class="hidden fixed inset-0 z-50 bg-stone-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-gradient-to-b from-amber-50 to-white rounded-3xl shadow-2xl border-8 border-double border-amber-500 p-6 sm:p-8 text-center relative">
+      <div class="text-5xl mb-2">🏆</div>
+      <div class="text-xs font-black tracking-widest text-amber-600 uppercase mb-1">CERTIFICATE OF SCIENCE</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-stone-800 mb-4">小小廚房科學家・榮譽證書</h2>
+
+      <p class="text-base text-stone-700 leading-relaxed mb-4">
+        茲證明 <span id="cert-player-name" class="text-xl font-black text-orange-600 underline decoration-wavy px-2">小小科學家</span><br/>
+        順利通過國小三年級自然領域第四單元<br/>
+        <strong>「廚房裡的科學」</strong>全部三大實驗關卡！
+      </p>
+
+      <div class="bg-white border-2 border-amber-300 rounded-2xl p-4 mb-5">
+        <div class="text-sm font-bold text-stone-500 mb-1">探險總成績</div>
+        <div id="cert-stars-display" class="text-3xl font-black text-amber-500">⭐ 9 / 9 顆星</div>
+        <div class="mt-2 text-xs text-stone-500 flex justify-center gap-3">
+          <span>✅ 五官安全觀察</span>
+          <span>✅ 水溶液溶解</span>
+          <span>✅ 酸鹼變色偵探</span>
+        </div>
+      </div>
+
+      <button id="btn-close-cert" class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-lg shadow-[0_4px_0_#b45309] cursor-pointer">
+        ✨ 太棒了！返回廚房自由探索
+      </button>
+    </div>
+  </div>
+
+  <!-- 提示訊息 Toast（取代 alert） -->
+  <div id="toast-box" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[60] bg-stone-800 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm sm:text-base border-2 border-amber-400">
+    提示訊息
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JavaScript 遊戲核心程式區                                             -->
+  <!-- ===================================================================== -->
+  <script>
+    /* ===================================================================== */
+    /* === 老師自訂題庫區 (GAME_STAGES) ==================================== */
+    /* 說明：老師可直接修改下方陣列中的題目、選項、正解索引(0,1,2)與解析，   */
+    /*       無需更動下方遊戲引擎程式碼，即可輕鬆擴充或調整測驗內容！        */
+    /* ===================================================================== */
+    const GAME_STAGES = [
+      {
+        id: 1,
+        shortName: "調料罐",
+        title: "第一關：調料罐大搜查",
+        subtitle: "物質的五官觀察與安全守則",
+        icon: "🧂",
+        themeColor: "#f59e0b", // 琥珀黃
+        summaryNote: "科學重點：辨識廚房白色粉末時，我們可以運用「眼睛看顆粒、鼻子聞氣味、用手摸觸感」來觀察，絕對不能隨便放進嘴巴品嚐喔！",
+        // 地圖上的觸發座標與尺寸 (基於 800x500 虛擬畫布座標系)
+        mapObject: {
+          x: 200,
+          y: 175,
+          width: 90,
+          height: 65,
+          label: "神秘調料罐"
+        },
+        questions: [
+          {
+            icon: "👀",
+            question: "廚房裡有外觀都是白色的「食鹽」和「砂糖」，在不能隨便品嚐的情況下，下列哪一種觀察方法最適合用來分辨它們？",
+            options: [
+              "用眼睛看顆粒大小、用鼻子聞氣味、用手摸觸感",
+              "直接抓一大把放進嘴巴裡吃吃看",
+              "把兩種粉末全部倒進垃圾桶裡"
+            ],
+            answerIndex: 0,
+            explanation: "答對了！科學觀察時，我們會善用眼睛（視覺）、鼻子（嗅覺）和雙手（觸覺）來比較物質顆粒大小與氣味特徵。"
+          },
+          {
+            icon: "🖐️",
+            question: "用手指輕輕觸摸「麵粉」和「砂糖」時，哪一種粉末摸起來比較細緻、像滑石粉一樣容易沾在手上？",
+            options: [
+              "砂糖的顆粒比較細緻",
+              "麵粉的粉末非常細緻，容易沾在手指上",
+              "兩種摸起來都像石頭一樣硬"
+            ],
+            answerIndex: 1,
+            explanation: "沒錯！麵粉的顆粒非常細小且柔軟，摸起來滑滑細細的；砂糖則是一粒一粒晶瑩剔透的小結晶。"
+          },
+          {
+            icon: "⚠️",
+            question: "為什麼在廚房或實驗室做科學觀察時，絕對不能隨便用嘴巴去嘗不明的白色粉末？",
+            options: [
+              "因為粉末太甜了會蛀牙",
+              "因為可能會誤食清潔劑或有毒物質，非常危險",
+              "因為老師沒有準備湯匙"
+            ],
+            answerIndex: 1,
+            explanation: "完全正確！廚房裡除了調味料，有時也會有小蘇打、太白粉甚至清潔粉末，隨意品嚐可能會中毒或受傷，這是第一重要的安全守則！"
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortName: "溶解水槽",
+        title: "第二關：魔法溶解實驗室",
+        subtitle: "物質在水中的溶解現象",
+        icon: "🧪",
+        themeColor: "#0284c7", // 天空藍
+        summaryNote: "科學重點：食鹽、砂糖放入水中攪拌後會均勻分散在水中看不見，稱為「溶解」；使用「溫熱水」加上「攪拌」可以讓物質溶解得更快！",
+        mapObject: {
+          x: 560,
+          y: 120,
+          width: 110,
+          height: 65,
+          label: "溶解實驗水槽"
+        },
+        questions: [
+          {
+            icon: "💧",
+            question: "把一匙食鹽放進透明水杯中攪拌後，食鹽顆粒看起來不見了，整杯水依然清澈透明，這種現象稱為什麼？",
+            options: [
+              "蒸發",
+              "溶解",
+              "結冰"
+            ],
+            answerIndex: 1,
+            explanation: "太棒了！像食鹽或砂糖這樣，均勻分散在水中、看不見顆粒且不會沉澱的現象，就叫做「溶解」。"
+          },
+          {
+            icon: "🫙",
+            question: "下列哪一種廚房常見的物質，放進水裡攪拌後「不會」溶解，而且會讓水變得混濁或沉在杯底？",
+            options: [
+              "細砂糖",
+              "食鹽",
+              "黑胡椒粒（或麵粉）"
+            ],
+            answerIndex: 2,
+            explanation: "觀察得很仔細！黑胡椒粒與麵粉無法在水中完全溶解，靜置一會兒後會漂浮或沉澱在杯底。"
+          },
+          {
+            icon: "🥄",
+            question: "想讓一顆方糖在水中「溶解得更快」，下列哪一種做法最有效？",
+            options: [
+              "用湯匙攪拌並使用溫熱水",
+              "放進冰塊水裡而且完全不要動它",
+              "把杯子蓋上蓋子放進冰箱"
+            ],
+            answerIndex: 0,
+            explanation: "正確！提高水溫（使用溫熱水）、攪拌，或是把方糖壓碎成小顆粒，都能大幅加快溶解的速度喔！"
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortName: "酸鹼變色鍋",
+        title: "第三關：酸鹼變色小偵探",
+        subtitle: "紫色高麗菜汁與廚房水溶液",
+        icon: "🥬",
+        themeColor: "#9333ea", // 魔法紫
+        summaryNote: "科學重點：紫色高麗菜汁是天然的酸鹼指示劑！遇到「酸性」的檸檬汁會變紅色；遇到「鹼性」的小蘇打水會變藍綠色；遇到「中性」純水則維持紫藍色。",
+        mapObject: {
+          x: 530,
+          y: 330,
+          width: 100,
+          height: 75,
+          label: "魔法變色鍋"
+        },
+        questions: [
+          {
+            icon: "🍋",
+            question: "將紫藍色的「紫色高麗菜汁」滴入酸酸的「檸檬汁」中，水溶液會變成什麼顏色？",
+            options: [
+              "偏紅色（粉紅色）",
+              "墨黑色",
+              "亮黃色"
+            ],
+            answerIndex: 0,
+            explanation: "答對了！紫色高麗菜汁遇到檸檬汁、食用醋這類「酸性水溶液」時，會變身成漂亮的偏紅色或粉紅色！"
+          },
+          {
+            icon: "🫧",
+            question: "如果把「紫色高麗菜汁」加入「小蘇打水」中，水溶液的顏色會產生什麼神奇變化？",
+            options: [
+              "變成藍綠色（或綠色）",
+              "變成完全透明無色",
+              "變成深咖啡色"
+            ],
+            answerIndex: 0,
+            explanation: "太厲害了！小蘇打水屬於「鹼性水溶液」，滴入紫色高麗菜汁後會變成藍綠色或綠色喔！"
+          },
+          {
+            icon: "🚰",
+            question: "將紫色高麗菜汁滴入乾淨的「純水（中性水溶液）」中，顏色會如何變化？",
+            options: [
+              "立刻變成鮮紅色",
+              "維持原本的紫藍色，幾乎不變色",
+              "變成螢光橘色"
+            ],
+            answerIndex: 1,
+            explanation: "完全正確！純水既不是酸性也不是鹼性，屬於「中性水溶液」，所以紫色高麗菜汁會維持原本的紫藍色。"
+          }
+        ]
+      }
+    ];
+
+    /* ===================================================================== */
+    /* === 2. Web Audio API 合成音效引擎 (免外部音檔，GitHub Pages 零負擔) === */
+    /* ===================================================================== */
+    class SoundEffects {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, volume = 0.15, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      step() {
+        // 輕柔木地板腳步聲
+        this.playTone(180 + Math.random() * 40, 'triangle', 0.06, 0.05);
+      }
+
+      interact() {
+        // 開啟實驗提示音
+        this.playTone(523.25, 'sine', 0.12, 0.15, 0);
+        this.playTone(659.25, 'sine', 0.16, 0.15, 0.08);
+      }
+
+      correct() {
+        // 答對清脆雙音 (Do -> Mi -> Sol)
+        this.playTone(523.25, 'sine', 0.15, 0.18, 0);
+        this.playTone(659.25, 'sine', 0.15, 0.18, 0.1);
+        this.playTone(783.99, 'sine', 0.25, 0.2, 0.2);
+      }
+
+      wrong() {
+        // 答錯溫和低音提醒
+        this.playTone(260, 'sawtooth', 0.18, 0.12, 0);
+        this.playTone(210, 'sawtooth', 0.25, 0.12, 0.15);
+      }
+
+      stageClear() {
+        // 過關歡樂勝利號角
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', 0.22, 0.2, idx * 0.11);
+        });
+      }
+    }
+
+    const sfx = new SoundEffects();
+
+    /* ===================================================================== */
+    /* === 3. 遊戲狀態與 LocalStorage 存檔管理 ============================= */
+    /* ===================================================================== */
+    const STORAGE_KEY = 'kitchen_science_grade3_mvp_v1';
+
+    const gameState = {
+      playerName: '小小科學家',
+      // 每個關卡的最高獲得星數 (0 表示未通關，1~3 表示已通關星數)
+      stageStars: {
+        1: 0,
+        2: 0,
+        3: 0
+      },
+      // 目前已解鎖到第幾關 (預設第 1 關解鎖)
+      unlockedStage: 1
+    };
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.playerName) gameState.playerName = parsed.playerName;
+          if (parsed.stageStars) gameState.stageStars = { ...gameState.stageStars, ...parsed.stageStars };
+          if (parsed.unlockedStage) gameState.unlockedStage = parsed.unlockedStage;
+        }
+      } catch (e) {
+        console.warn('無法讀取存檔:', e);
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+      } catch (e) {
+        console.warn('無法儲存進度:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-box');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2600);
+    }
+
+    /* ===================================================================== */
+    /* === 4. 2D RPG 廚房場景與角色引擎 (HTML5 Canvas 800x500 虛擬座標) ======= */
+    /* ===================================================================== */
+    const VIRTUAL_W = 800;
+    const VIRTUAL_H = 500;
+
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // 小科學家角色物件
+    const player = {
+      x: 110,
+      y: 340,
+      radius: 20,
+      speed: 3.4,
+      dir: 'down', // 'up', 'down', 'left', 'right'
+      walkFrame: 0,
+      stepSoundTimer: 0
+    };
+
+    // 輸入按鍵狀態
+    const keys = {
+      up: false,
+      down: false,
+      left: false,
+      right: false
+    };
+
+    // 廚房家具與牆壁碰撞箱 (不可穿越的實體區域)
+    const obstacles = [
+      // 四周牆壁
+      { x: 0, y: 0, w: 800, h: 65, type: 'wall' },        // 上方廚房背牆
+      { x: 0, y: 0, w: 24, h: 500, type: 'wall' },        // 左牆
+      { x: 776, y: 0, w: 24, h: 500, type: 'wall' },      // 右牆
+      { x: 0, y: 476, w: 800, h: 24, type: 'wall' },      // 下牆
+
+      // 左上：大冰箱與儲物櫃
+      { x: 35, y: 55, w: 95, h: 85, type: 'fridge' },
+
+      // 中上至右上：流理台與瓦斯爐台面
+      { x: 350, y: 55, w: 410, h: 75, type: 'counter' },
+
+      // 左中：廚房中島料理桌 (放置第 1 關調料罐)
+      { x: 145, y: 185, w: 195, h: 75, type: 'island' },
+
+      // 右下：實驗長桌 (放置第 3 關魔法變色鍋)
+      { x: 475, y: 345, w: 220, h: 80, type: 'labtable' },
+
+      // 左下：溫馨小圓餐桌
+      { x: 65, y: 390, w: 95, h: 65, type: 'dining' }
+    ];
+
+    let nearbyStage = null; // 目前角色靠近的可互動關卡
+    let isModalOpen = false; // 彈窗開啟時暫停角色移動
+
+    // 調整 Canvas 解析度以保持高清銳利
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // 圓形與矩形碰撞偵測
+    function checkCircleRectCollision(cx, cy, cr, rect) {
+      const closestX = Math.max(rect.x, Math.min(cx, rect.x + rect.w));
+      const closestY = Math.max(rect.y, Math.min(cy, rect.y + rect.h));
+      const dx = cx - closestX;
+      const dy = cy - closestY;
+      return (dx * dx + dy * dy) < (cr * cr);
+    }
+
+    // 更新角色位置與碰撞
+    function updatePlayer() {
+      if (isModalOpen) return;
+
+      let dx = 0;
+      let dy = 0;
+
+      if (keys.up) { dy -= 1; player.dir = 'up'; }
+      if (keys.down) { dy += 1; player.dir = 'down'; }
+      if (keys.left) { dx -= 1; player.dir = 'left'; }
+      if (keys.right) { dx += 1; player.dir = 'right'; }
+
+      if (dx !== 0 || dy !== 0) {
+        // 斜向移動速度正規化
+        const len = Math.hypot(dx, dy);
+        dx = (dx / len) * player.speed;
+        dy = (dy / len) * player.speed;
+
+        // X 軸獨立移動與碰撞檢查（支援沿牆滑動）
+        const nextX = player.x + dx;
+        let collideX = false;
+        for (const obs of obstacles) {
+          if (checkCircleRectCollision(nextX, player.y, player.radius, obs)) {
+            collideX = true;
+            break;
+          }
+        }
+        if (!collideX) player.x = nextX;
+
+        // Y 軸獨立移動與碰撞檢查
+        const nextY = player.y + dy;
+        let collideY = false;
+        for (const obs of obstacles) {
+          if (checkCircleRectCollision(player.x, nextY, player.radius, obs)) {
+            collideY = true;
+            break;
+          }
+        }
+        if (!collideY) player.y = nextY;
+
+        // 走路擺動動畫與腳步聲
+        player.walkFrame += 0.22;
+        player.stepSoundTimer++;
+        if (player.stepSoundTimer % 16 === 0) {
+          sfx.step();
+        }
+      } else {
+        player.walkFrame = 0;
+      }
+
+      // 偵測是否靠近三大關卡互動區
+      checkNearbyStage();
+    }
+
+    function checkNearbyStage() {
+      let found = null;
+      for (const stage of GAME_STAGES) {
+        const obj = stage.mapObject;
+        const centerX = obj.x + obj.width / 2;
+        const centerY = obj.y + obj.height / 2;
+        const dist = Math.hypot(player.x - centerX, player.y - centerY);
+        if (dist < 88) {
+          found = stage;
+          break;
+        }
+      }
+
+      const promptBox = document.getElementById('interact-prompt');
+      const promptIcon = document.getElementById('prompt-icon');
+      const promptText = document.getElementById('prompt-text');
+
+      if (found) {
+        nearbyStage = found;
+        const isUnlocked = found.id <= gameState.unlockedStage;
+        promptBox.classList.remove('hidden');
+        if (isUnlocked) {
+          promptIcon.textContent = found.icon;
+          promptText.textContent = `點擊或按空白鍵：開始【${found.shortName}】實驗！`;
+        } else {
+          promptIcon.textContent = '🔒';
+          promptText.textContent = `尚未解鎖！請先完成第 ${found.id - 1} 關`;
+        }
+      } else {
+        nearbyStage = null;
+        promptBox.classList.add('hidden');
+      }
+    }
+
+    /* ===================================================================== */
+    /* === 5. 溫馨可愛廚房場景繪製函式 (Canvas 2D) ========================== */
+    /* ===================================================================== */
+    function drawRoundRect(ctx, x, y, w, h, r, fill, stroke = null, lineWidth = 2) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.lineWidth = lineWidth;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+    }
+
+    function drawKitchenScene() {
+      ctx.save();
+      // 將 800x500 虛擬座標縮放至實際 Canvas 尺寸
+      const scaleX = canvas.width / VIRTUAL_W;
+      const scaleY = canvas.height / VIRTUAL_H;
+      ctx.scale(scaleX, scaleY);
+
+      // 1. 繪製溫暖木質拼接地板
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(0, 0, VIRTUAL_W, VIRTUAL_H);
+
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 2;
+      for (let y = 65; y < VIRTUAL_H; y += 40) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(VIRTUAL_W, y);
+        ctx.stroke();
+        for (let x = (y % 80 === 0 ? 0 : 50); x < VIRTUAL_W; x += 100) {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y + 40);
+          ctx.stroke();
+        }
+      }
+
+      // 地板中央溫馨編織地毯
+      drawRoundRect(ctx, 270, 270, 170, 120, 24, '#ffedd5', '#fdba74', 3);
+      drawRoundRect(ctx, 282, 282, 146, 96, 18, null, '#fb923c', 2);
+
+      // 2. 繪製廚房牆壁與磁磚
+      ctx.fillStyle = '#fed7aa';
+      ctx.fillRect(0, 0, VIRTUAL_W, 65);
+      // 牆壁磁磚線
+      ctx.strokeStyle = '#fdba74';
+      ctx.lineWidth = 1.5;
+      for (let x = 0; x < VIRTUAL_W; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, 65);
+        ctx.stroke();
+      }
+      // 四周外框牆壁
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(0, 0, VIRTUAL_W, 14);
+      ctx.fillRect(0, 0, 24, VIRTUAL_H);
+      ctx.fillRect(VIRTUAL_W - 24, 0, 24, VIRTUAL_H);
+      ctx.fillRect(0, VIRTUAL_H - 24, VIRTUAL_W, 24);
+
+      // 牆上小窗戶（陽光透進來）
+      drawRoundRect(ctx, 180, 16, 110, 42, 8, '#bae6fd', '#78350f', 3);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(235, 16);
+      ctx.lineTo(235, 58);
+      ctx.stroke();
+
+      // 3. 繪製左上大冰箱
+      drawRoundRect(ctx, 35, 45, 95, 95, 12, '#e0f2fe', '#0284c7', 3);
+      ctx.beginPath();
+      ctx.moveTo(35, 92);
+      ctx.lineTo(130, 92);
+      ctx.strokeStyle = '#0284c7';
+      ctx.stroke();
+      // 冰箱把手
+      drawRoundRect(ctx, 114, 62, 6, 20, 3, '#0369a1');
+      drawRoundRect(ctx, 114, 102, 6, 24, 3, '#0369a1');
+      ctx.fillStyle = '#0369a1';
+      ctx.font = 'bold 12px "Noto Sans TC"';
+      ctx.textAlign = 'center';
+      ctx.fillText('雙門冰箱', 82, 82);
+
+      // 4. 繪製中上至右上流理台與瓦斯爐
+      drawRoundRect(ctx, 350, 48, 410, 82, 10, '#f8fafc', '#94a3b8', 3);
+      // 瓦斯爐區
+      drawRoundRect(ctx, 375, 62, 110, 54, 8, '#334155', '#1e293b', 2);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(408, 89, 14, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(452, 89, 14, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 第 2 關物件：流理台溶解水槽
+      drawRoundRect(ctx, 545, 58, 135, 62, 10, '#bae6fd', '#0284c7', 3);
+      // 水龍頭
+      drawRoundRect(ctx, 606, 46, 12, 22, 4, '#64748b');
+
+      // 5. 繪製廚房中島料理桌 (第 1 關位置)
+      drawRoundRect(ctx, 145, 185, 195, 75, 14, '#fffbeb', '#d97706', 3);
+      drawRoundRect(ctx, 153, 193, 179, 59, 10, '#fef3c7', '#f59e0b', 1.5);
+
+      // 6. 繪製右下實驗長桌 (第 3 關位置)
+      drawRoundRect(ctx, 475, 345, 220, 80, 14, '#f3e8ff', '#7e22ce', 3);
+      drawRoundRect(ctx, 483, 353, 204, 64, 10, '#faf5ff', '#a855f7', 1.5);
+
+      // 7. 繪製左下溫馨餐桌
+      drawRoundRect(ctx, 65, 390, 95, 65, 20, '#ffedd5', '#c2410c', 3);
+      ctx.font = '22px sans-serif';
+      ctx.fillText('🍎', 98, 428);
+      ctx.fillText('🥛', 128, 428);
+
+      // 8. 繪製三大關卡互動目標物與動態光圈
+      const time = Date.now() / 400;
+      GAME_STAGES.forEach((stage) => {
+        const obj = stage.mapObject;
+        const cx = obj.x + obj.width / 2;
+        const cy = obj.y + obj.height / 2;
+        const isUnlocked = stage.id <= gameState.unlockedStage;
+        const stars = gameState.stageStars[stage.id] || 0;
+
+        // 呼吸光圈提示
+        if (isUnlocked) {
+          const pulse = 36 + Math.sin(time) * 5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, pulse, 0, Math.PI * 2);
+          ctx.fillStyle = stage.themeColor + '28';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = stage.themeColor;
+          ctx.stroke();
+        }
+
+        // 關卡大型 Emoji 圖示
+        ctx.font = '34px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isUnlocked ? stage.icon : '🔒', cx, cy - 4);
+
+        // 關卡名稱銘牌
+        const badgeW = 112;
+        const badgeH = 24;
+        const badgeY = obj.y - 22;
+        drawRoundRect(
+          ctx,
+          cx - badgeW / 2,
+          badgeY,
+          badgeW,
+          badgeH,
+          12,
+          isUnlocked ? '#ffffff' : '#e5e7eb',
+          isUnlocked ? stage.themeColor : '#9ca3af',
+          2
+        );
+
+        ctx.fillStyle = isUnlocked ? '#1f2937' : '#6b7280';
+        ctx.font = 'bold 12px "Noto Sans TC"';
+        const starBadge = stars > 0 ? ` ⭐${stars}` : '';
+        ctx.fillText(`${stage.id}.${stage.shortName}${starBadge}`, cx, badgeY + 12);
+      });
+
+      // 9. 繪製可愛「小小科學家」角色
+      drawScientistPlayer(ctx);
+
+      ctx.restore();
+    }
+
+    function drawScientistPlayer(ctx) {
+      const bobY = Math.abs(Math.sin(player.walkFrame)) * 4;
+      const px = player.x;
+      const py = player.y - bobY;
+
+      // 腳底陰影
+      ctx.beginPath();
+      ctx.ellipse(player.x, player.y + 18, 16, 7, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.fill();
+
+      // 白色實驗袍身體
+      drawRoundRect(ctx, px - 14, py - 4, 28, 22, 8, '#ffffff', '#334155', 2);
+      // 藍色領帶/識別證
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(px - 2, py + 1, 4, 11);
+
+      // 頭部
+      ctx.beginPath();
+      ctx.arc(px, py - 14, 15, 0, Math.PI * 2);
+      ctx.fillStyle = '#fed7aa'; // 膚色
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#334155';
+      ctx.stroke();
+
+      // 可愛棕髮
+      ctx.beginPath();
+      ctx.arc(px, py - 17, 15, Math.PI, Math.PI * 2);
+      ctx.fillStyle = '#78350f';
+      ctx.fill();
+
+      // 護目鏡（科學家特色！）
+      drawRoundRect(ctx, px - 13, py - 24, 26, 8, 4, '#38bdf8', '#0369a1', 1.5);
+
+      // 根據朝向繪製眼睛
+      ctx.fillStyle = '#1e293b';
+      if (player.dir !== 'up') {
+        const offsetX = player.dir === 'left' ? -4 : (player.dir === 'right' ? 4 : 0);
+        ctx.beginPath();
+        ctx.arc(px - 5 + offsetX, py - 11, 2.2, 0, Math.PI * 2);
+        ctx.arc(px + 5 + offsetX, py - 11, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 頭頂玩家名稱標籤
+      ctx.font = 'bold 11px "Noto Sans TC"';
+      const nameW = Math.max(54, ctx.measureText(gameState.playerName).width + 14);
+      drawRoundRect(ctx, px - nameW / 2, py - 46, nameW, 18, 9, 'rgba(30, 41, 59, 0.85)');
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(gameState.playerName, px, py - 37);
+    }
+
+    // 主遊戲迴圈
+    let gameLoopId = null;
+    function gameLoop() {
+      updatePlayer();
+      drawKitchenScene();
+      gameLoopId = requestAnimationFrame(gameLoop);
+    }
+
+    /* ===================================================================== */
+    /* === 6. 關卡答題與結算系統邏輯 ======================================= */
+    /* ===================================================================== */
+    let currentQuiz = {
+      stage: null,
+      qIndex: 0,
+      hearts: 3,
+      answered: false
+    };
+
+    function triggerStageInteraction() {
+      if (!nearbyStage || isModalOpen) return;
+
+      if (nearbyStage.id > gameState.unlockedStage) {
+        sfx.wrong();
+        showToast(`🔒 請先通過第 ${nearbyStage.id - 1} 關，才能解鎖【${nearbyStage.title}】喔！`);
+        return;
+      }
+
+      sfx.interact();
+      startStageQuiz(nearbyStage);
+    }
+
+    function startStageQuiz(stage) {
+      isModalOpen = true;
+      currentQuiz = {
+        stage: stage,
+        qIndex: 0,
+        hearts: 3,
+        answered: false
+      };
+
+      // 設定彈窗主題色與標題
+      document.getElementById('quiz-header').style.background = stage.themeColor;
+      document.getElementById('quiz-stage-badge').textContent = `第 ${stage.id} 關・${stage.subtitle}`;
+      document.getElementById('quiz-stage-title').textContent = `${stage.icon} ${stage.title}`;
+
+      renderCurrentQuestion();
+      document.getElementById('modal-quiz').classList.remove('hidden');
+    }
+
+    function renderCurrentQuestion() {
+      const stage = currentQuiz.stage;
+      const qData = stage.questions[currentQuiz.qIndex];
+      currentQuiz.answered = false;
+
+      // 更新愛心與題號
+      document.getElementById('quiz-hearts').textContent = '❤️'.repeat(currentQuiz.hearts) + '🤍'.repeat(3 - currentQuiz.hearts);
+      document.getElementById('quiz-progress').textContent = `第 ${currentQuiz.qIndex + 1} / ${stage.questions.length} 題`;
+
+      // 更新題目圖示與文字
+      document.getElementById('quiz-question-icon').textContent = qData.icon || stage.icon;
+      document.getElementById('quiz-question-text').textContent = qData.question;
+
+      // 隱藏解析回饋區
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      feedbackBox.classList.add('hidden');
+
+      // 渲染選項按鈕
+      const optionsContainer = document.getElementById('quiz-options-container');
+      optionsContainer.innerHTML = '';
+
+      const labels = ['A', 'B', 'C', 'D'];
+      qData.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-3d w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-stone-200 bg-white hover:bg-amber-50 hover:border-amber-400 font-bold text-stone-800 text-sm sm:text-base flex items-center gap-3 transition cursor-pointer';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 font-black flex items-center justify-center shrink-0">${labels[idx]}</span>
+          <span class="flex-1">${optText}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswerSelect(idx, btn));
+        optionsContainer.appendChild(btn);
+      });
+    }
+
+    function handleAnswerSelect(selectedIndex, selectedBtn) {
+      if (currentQuiz.answered) return;
+      currentQuiz.answered = true;
+
+      const qData = currentQuiz.stage.questions[currentQuiz.qIndex];
+      const isCorrect = selectedIndex === qData.answerIndex;
+      const optionBtns = document.getElementById('quiz-options-container').querySelectorAll('button');
+
+      // 鎖定所有按鈕並標示正解與誤選
+      optionBtns.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-amber-50', 'hover:border-amber-400');
+        if (idx === qData.answerIndex) {
+          btn.classList.remove('border-stone-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+        } else if (idx === selectedIndex && !isCorrect) {
+          btn.classList.remove('border-stone-200', 'bg-white');
+          btn.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900');
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      // 顯示科學小博士解析
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackExp = document.getElementById('feedback-explanation');
+      const nextBtn = document.getElementById('btn-next-question');
+
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-400', 'bg-rose-50', 'border-rose-400');
+
+      if (isCorrect) {
+        sfx.correct();
+        feedbackBox.classList.add('bg-emerald-50', 'border-emerald-400');
+        feedbackTitle.innerHTML = '<span class="text-emerald-700">🎉 太棒了，答對囉！</span>';
+      } else {
+        sfx.wrong();
+        currentQuiz.hearts = Math.max(0, currentQuiz.hearts - 1);
+        document.getElementById('quiz-hearts').textContent = '❤️'.repeat(currentQuiz.hearts) + '🤍'.repeat(3 - currentQuiz.hearts);
+        feedbackBox.classList.add('bg-rose-50', 'border-rose-400');
+        feedbackTitle.innerHTML = '<span class="text-rose-700">💡 差一點點！來看看科學原理：</span>';
+      }
+
+      feedbackExp.textContent = qData.explanation;
+
+      // 判斷是否還有下一題，或愛心歸零
+      const isLastQuestion = currentQuiz.qIndex >= currentQuiz.stage.questions.length - 1;
+      if (currentQuiz.hearts === 0) {
+        nextBtn.textContent = '查看實驗結果 ➔';
+      } else if (isLastQuestion) {
+        nextBtn.textContent = '完成關卡！領取星星 ➔';
+      } else {
+        nextBtn.textContent = '繼續下一題 ➔';
+      }
+    }
+
+    document.getElementById('btn-next-question').addEventListener('click', () => {
+      const stage = currentQuiz.stage;
+      const isLastQuestion = currentQuiz.qIndex >= stage.questions.length - 1;
+
+      if (currentQuiz.hearts === 0 || isLastQuestion) {
+        finishStageQuiz();
+      } else {
+        currentQuiz.qIndex++;
+        renderCurrentQuestion();
+      }
+    });
+
+    function finishStageQuiz() {
+      document.getElementById('modal-quiz').classList.add('hidden');
+      const stage = currentQuiz.stage;
+      const earnedStars = currentQuiz.hearts; // 剩餘愛心數即為星星數 (0~3)
+
+      const resultModal = document.getElementById('modal-result');
+      const badgeIcon = document.getElementById('result-badge-icon');
+      const title = document.getElementById('result-title');
+      const subtitle = document.getElementById('result-subtitle');
+      const starsEl = document.getElementById('result-stars');
+      const summaryEl = document.getElementById('result-summary');
+
+      summaryEl.innerHTML = `<strong>📖 ${stage.title}筆記：</strong><br/>${stage.summaryNote}`;
+
+      if (earnedStars > 0) {
+        sfx.stageClear();
+        badgeIcon.textContent = '🏆';
+        title.textContent = '實驗大成功！過關！';
+        title.className = 'text-2xl sm:text-3xl font-black text-emerald-600 mb-1';
+        subtitle.textContent = earnedStars === 3 ? '滿分三顆星！你是超級科學小博士！' : '順利完成實驗挑戰，繼續加油！';
+        starsEl.textContent = '⭐'.repeat(earnedStars) + '☆'.repeat(3 - earnedStars);
+
+        // 更新最高星數與解鎖下一關
+        if (earnedStars > (gameState.stageStars[stage.id] || 0)) {
+          gameState.stageStars[stage.id] = earnedStars;
+        }
+        if (stage.id === gameState.unlockedStage && stage.id < GAME_STAGES.length) {
+          gameState.unlockedStage = stage.id + 1;
+        }
+        saveProgress();
+        updateHUD();
+      } else {
+        sfx.wrong();
+        badgeIcon.textContent = '🧪';
+        title.textContent = '實驗差一點成功！';
+        title.className = 'text-2xl sm:text-3xl font-black text-amber-600 mb-1';
+        subtitle.textContent = '愛心用完囉，看看下方的科學筆記再挑戰一次吧！';
+        starsEl.textContent = '☆☆☆';
+      }
+
+      resultModal.classList.remove('hidden');
+    }
+
+    /* ===================================================================== */
+    /* === 7. 頂部 HUD 狀態列與引導文字更新 ================================ */
+    /* ===================================================================== */
+    function updateHUD() {
+      document.getElementById('hud-player-name').textContent = gameState.playerName;
+
+      const totalStars = Object.values(gameState.stageStars).reduce((a, b) => a + b, 0);
+      document.getElementById('hud-total-stars').textContent = `${totalStars} / ${GAME_STAGES.length * 3}`;
+
+      // 更新三關徽章
+      const badgesContainer = document.getElementById('hud-stage-badges');
+      badgesContainer.innerHTML = '';
+
+      GAME_STAGES.forEach((stage) => {
+        const stars = gameState.stageStars[stage.id] || 0;
+        const isUnlocked = stage.id <= gameState.unlockedStage;
+        const badge = document.createElement('div');
+        badge.className = `px-2.5 py-1 rounded-xl text-xs font-bold border flex items-center gap-1 ${
+          stars > 0
+            ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
+            : isUnlocked
+              ? 'bg-amber-50 border-amber-400 text-amber-800'
+              : 'bg-stone-100 border-stone-300 text-stone-400'
+        }`;
+        badge.innerHTML = `<span>${isUnlocked ? stage.icon : '🔒'}</span><span class="hidden md:inline">${stage.shortName}</span><span>${stars > 0 ? '⭐' + stars : ''}</span>`;
+        badgesContainer.appendChild(badge);
+      });
+
+      // 更新任務引導文字
+      const guideText = document.getElementById('mission-guide-text');
+      const certBtn = document.getElementById('btn-open-cert');
+
+      const allCleared = GAME_STAGES.every((s) => (gameState.stageStars[s.id] || 0) > 0);
+      if (allCleared) {
+        guideText.innerHTML = '🎉 恭喜完成全部三大廚房實驗！可點擊上方【領取證書】或繼續挑戰滿分 9 顆星！';
+        certBtn.classList.remove('hidden');
+      } else {
+        certBtn.classList.add('hidden');
+        const nextStage = GAME_STAGES.find((s) => s.id === gameState.unlockedStage) || GAME_STAGES[0];
+        guideText.innerHTML = `請移動小科學家前往【${nextStage.mapObject.label}】（${nextStage.icon}），進行 <strong>${nextStage.title}</strong>！`;
+      }
+    }
+
+    /* ===================================================================== */
+    /* === 8. 鍵盤與觸控虛擬控制事件綁定 =================================== */
+    /* ===================================================================== */
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        if (!document.getElementById('screen-game').classList.contains('hidden') && !isModalOpen) {
+          e.preventDefault();
+        }
+      }
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = true;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = true;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
+
+      if ((e.code === 'Space' || e.code === 'Enter') && !isModalOpen) {
+        triggerStageInteraction();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
+      if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
+      if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+    });
+
+    // 虛擬方向鍵長按與放開支援（同時支援滑鼠與觸控）
+    document.querySelectorAll('.dpad-btn').forEach((btn) => {
+      const dir = btn.dataset.dir;
+      const startMove = (e) => {
+        e.preventDefault();
+        keys[dir] = true;
+        btn.classList.add('active');
+      };
+      const stopMove = (e) => {
+        e.preventDefault();
+        keys[dir] = false;
+        btn.classList.remove('active');
+      };
+
+      btn.addEventListener('mousedown', startMove);
+      btn.addEventListener('mouseup', stopMove);
+      btn.addEventListener('mouseleave', stopMove);
+      btn.addEventListener('touchstart', startMove, { passive: false });
+      btn.addEventListener('touchend', stopMove);
+      btn.addEventListener('touchcancel', stopMove);
+    });
+
+    // 互動按鈕事件
+    document.getElementById('btn-mobile-action').addEventListener('click', triggerStageInteraction);
+    document.getElementById('btn-prompt-interact').addEventListener('click', triggerStageInteraction);
+
+    // 點擊 Canvas 上的關卡物件也可自動走過去或直接互動
+    canvas.addEventListener('click', (e) => {
+      if (isModalOpen) return;
+      if (nearbyStage) {
+        triggerStageInteraction();
+      }
+    });
+
+    /* ===================================================================== */
+    /* === 9. 畫面切換、證書、重置與單檔下載功能 =========================== */
+    /* ===================================================================== */
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      const inputName = document.getElementById('player-name-input').value.trim();
+      if (inputName) {
+        gameState.playerName = inputName;
+        saveProgress();
+      }
+      sfx.interact();
+
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+
+      resizeCanvas();
+      updateHUD();
+      if (!gameLoopId) {
+        gameLoop();
+      }
+    });
+
+    document.getElementById('btn-back-home').addEventListener('click', () => {
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-toggle-sound').addEventListener('click', (e) => {
+      sfx.enabled = !sfx.enabled;
+      e.target.textContent = sfx.enabled ? '🔊' : '🔇';
+      showToast(sfx.enabled ? '🔊 遊戲音效已開啟' : '🔇 遊戲音效已靜音');
+    });
+
+    document.getElementById('btn-quit-quiz').addEventListener('click', () => {
+      document.getElementById('modal-quiz').classList.add('hidden');
+      isModalOpen = false;
+    });
+
+    document.getElementById('btn-retry-stage').addEventListener('click', () => {
+      document.getElementById('modal-result').classList.add('hidden');
+      startStageQuiz(currentQuiz.stage);
+    });
+
+    document.getElementById('btn-continue-explore').addEventListener('click', () => {
+      document.getElementById('modal-result').classList.add('hidden');
+      isModalOpen = false;
+      checkNearbyStage();
+
+      // 若剛通關全部 3 關，自動彈出榮譽證書慶祝！
+      const allCleared = GAME_STAGES.every((s) => (gameState.stageStars[s.id] || 0) > 0);
+      if (allCleared && currentQuiz.stage.id === 3) {
+        openCertificateModal();
+      }
+    });
+
+    function openCertificateModal() {
+      isModalOpen = true;
+      const totalStars = Object.values(gameState.stageStars).reduce((a, b) => a + b, 0);
+      document.getElementById('cert-player-name').textContent = gameState.playerName;
+      document.getElementById('cert-stars-display').textContent = `⭐ ${totalStars} / ${GAME_STAGES.length * 3} 顆星`;
+      document.getElementById('modal-certificate').classList.remove('hidden');
+      sfx.stageClear();
+    }
+
+    document.getElementById('btn-open-cert').addEventListener('click', openCertificateModal);
+    document.getElementById('btn-close-cert').addEventListener('click', () => {
+      document.getElementById('modal-certificate').classList.add('hidden');
+      isModalOpen = false;
+    });
+
+    // 重置進度（使用兩次點擊確認，避免使用 confirm() 彈窗）
+    let resetConfirmPending = false;
+    document.getElementById('btn-reset-progress').addEventListener('click', (e) => {
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        e.target.textContent = '⚠️ 再按一次確認清除全部星星紀錄';
+        e.target.classList.add('bg-rose-500', 'text-white');
+        setTimeout(() => {
+          resetConfirmPending = false;
+          e.target.textContent = '🗑️ 重置遊戲紀錄';
+          e.target.classList.remove('bg-rose-500', 'text-white');
+        }, 3500);
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+        gameState.stageStars = { 1: 0, 2: 0, 3: 0 };
+        gameState.unlockedStage = 1;
+        resetConfirmPending = false;
+        e.target.textContent = '🗑️ 重置遊戲紀錄';
+        e.target.classList.remove('bg-rose-500', 'text-white');
+        showToast('✅ 遊戲進度已重置為全新狀態！');
+      }
+    });
+
+    // 老師專用：一鍵下載完整單一 HTML 檔案（可直接上傳 GitHub Pages）
+    document.getElementById('btn-download-html').addEventListener('click', () => {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('💾 已下載 index.html！可直接上傳至 GitHub Pages 使用');
+    });
+
+    // 頁面載入時讀取存檔
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      if (gameState.playerName !== '小小科學家') {
+        document.getElementById('player-name-input').value = gameState.playerName;
+      }
+    });
+  </script>
+</body>
+</html>
