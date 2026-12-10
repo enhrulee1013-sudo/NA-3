@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>3D 科學冒險島群：Firebase 多人即時連線版</title>
+  <title>3D 科學冒險島群：多題型互動與雲端編輯版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-  <!-- Firebase v10 Compat SDK (支援單檔免建置環境即時連線) -->
+  <!-- Firebase v10 Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -56,10 +56,10 @@
       </div>
 
       <h1 id="island-main-title" class="text-2xl sm:text-3xl font-black text-sky-900 tracking-tight mb-1">
-        3D 科學冒險島群：多人即時探險版
+        3D 科學冒險島群：多題型互動探險版
       </h1>
       <p class="text-slate-600 text-xs sm:text-sm font-medium mb-4">
-        建立探險家角色，駕駛帆船穿梭多座 3D 科學島嶼，探索地標與寶箱，挑戰全班即時排行榜！
+        建立探險家角色，駕駛帆船穿梭多座 3D 科學島嶼，挑戰選擇、排序、分類與密碼解密關卡！
       </p>
 
       <!-- 步驟一：動態島嶼選擇區 -->
@@ -124,7 +124,6 @@
     
     <!-- 頂部狀態列 -->
     <div class="flex flex-wrap items-start justify-between gap-2 pointer-events-auto">
-      <!-- 左上：玩家資訊卡 + 動態多島航行切換器 -->
       <div class="flex flex-col gap-2 max-w-full">
         <div class="glass-panel rounded-2xl shadow-lg border-2 border-amber-400 px-3.5 py-2 flex items-center gap-3 w-fit">
           <div id="hud-role-icon" class="w-10 h-10 rounded-xl bg-sky-100 border-2 border-sky-400 flex items-center justify-center text-2xl shadow-inner">🔬</div>
@@ -142,11 +141,9 @@
           </div>
         </div>
 
-        <!-- 動態島嶼切換航行按鈕列 -->
         <div class="glass-panel rounded-2xl shadow-md border-2 border-sky-300 p-1.5 flex flex-wrap items-center gap-1.5 w-fit max-w-xl" id="hud-island-switcher"></div>
       </div>
 
-      <!-- 右上角工具列 -->
       <div class="flex flex-wrap items-center gap-2">
         <button id="btn-open-leaderboard" type="button" class="btn-3d glass-panel px-3.5 py-2.5 rounded-2xl border-2 border-amber-400 text-amber-800 font-black text-xs sm:text-sm shadow-lg cursor-pointer flex items-center gap-1.5">
           <span>🏆 即時排行榜</span>
@@ -175,7 +172,7 @@
         <span id="banner-icon" class="text-2xl">🎈</span>
         <h3 id="banner-title" class="text-lg font-black text-slate-800">第 1 站：氣泡尋蹤港</h3>
       </div>
-      <p id="banner-desc" class="text-xs text-slate-600 mb-3">點擊下方按鈕開始挑戰本關科學謎題，贏得專屬紀念郵票！</p>
+      <p id="banner-desc" class="text-xs text-slate-600 mb-3">點擊下方按鈕開始挑戰本關科學任務，贏得專屬紀念郵票！</p>
       <div class="flex gap-2 justify-center">
         <button id="btn-close-banner" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">
           稍後再說
@@ -189,20 +186,23 @@
     <!-- 底部操作指引與地標快捷列 -->
     <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pointer-events-auto">
       <div class="glass-panel rounded-2xl px-4 py-2 border-2 border-sky-300 shadow-md text-xs font-bold text-sky-900 text-center sm:text-left">
-        🖱️ <strong>操作提示：</strong>拖曳旋轉海面、滾輪縮放，<strong>點擊 3D 地標建築、寶箱，或點擊空中飛船看板</strong>即可航行探索！
+        🖱️ <strong>操作提示：</strong>拖曳旋轉海面、滾輪縮放，<strong>點擊 3D 地標建築、寶箱，或空中飛船看板</strong>即可航行探索！
       </div>
       <div id="quick-landmark-pills" class="flex flex-wrap justify-center gap-1.5"></div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 彈窗 1：闖關答題介面 (Quiz Modal)                                      -->
+  <!-- 彈窗 1：多題型互動闖關介面 (Multi-Mode Quiz Modal)                   -->
   <!-- ===================================================================== -->
   <div id="modal-quiz" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-amber-400 overflow-hidden flex flex-col max-h-[92vh] animate-pop">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-amber-400 overflow-hidden flex flex-col max-h-[92vh] animate-pop">
       <div class="bg-gradient-to-r from-sky-600 to-indigo-600 text-white px-5 py-3.5 flex items-center justify-between">
         <div>
-          <span id="quiz-landmark-tag" class="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">奇妙的空氣島・地標 1 / 5</span>
+          <div class="flex items-center gap-2">
+            <span id="quiz-landmark-tag" class="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">奇妙的空氣島・地標 1 / 5</span>
+            <span id="quiz-mode-badge" class="text-[11px] font-black bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">🎯 單選題</span>
+          </div>
           <h2 id="quiz-title" class="text-lg sm:text-xl font-black mt-0.5">氣泡尋蹤港</h2>
         </div>
         <div class="flex items-center gap-2">
@@ -215,11 +215,13 @@
       </div>
 
       <div class="p-5 sm:p-6 overflow-y-auto flex-1">
+        <!-- 題幹區塊 -->
         <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-4 flex items-start gap-3">
           <span id="quiz-icon" class="text-3xl sm:text-4xl bg-white p-2 rounded-xl border border-amber-200 shrink-0">🎈</span>
           <p id="quiz-question" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">題目載入中...</p>
         </div>
 
+        <!-- 錦囊提示區 -->
         <div id="quiz-hint-box" class="hidden mb-4 bg-amber-100/90 border-2 border-amber-400 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-950 font-bold flex items-start gap-2">
           <span class="text-lg">💡</span>
           <div>
@@ -228,8 +230,10 @@
           </div>
         </div>
 
-        <div id="quiz-options" class="flex flex-col gap-2.5"></div>
+        <!-- 互動答題容器（動態切換：單選 / 排序 / 分類 / 填空） -->
+        <div id="quiz-interactive-area"></div>
 
+        <!-- 詳解區塊 -->
         <div id="quiz-explanation-box" class="hidden mt-4 rounded-2xl p-4 border-2">
           <div id="quiz-result-heading" class="font-black text-base sm:text-lg mb-1">✅ 答對了！</div>
           <p id="quiz-explanation-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">詳解內容...</p>
@@ -240,7 +244,7 @@
       </div>
 
       <div class="bg-slate-50 px-5 py-2.5 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
-        <span>答對所有題目即可蓋上本區紀念郵票！</span>
+        <span>完成所有關卡挑戰即可蓋上本區紀念郵票！</span>
         <button id="btn-close-quiz" type="button" class="font-bold text-slate-500 hover:text-rose-600 cursor-pointer">✖ 離開地標</button>
       </div>
     </div>
@@ -257,9 +261,7 @@
       <h2 class="text-2xl font-black text-slate-800 mb-1">冒險島群紀念郵票冊</h2>
       <p class="text-xs text-slate-500 mb-3">集滿任一島嶼全部 5 枚郵票，即可解鎖該單元「小小科學探險家通關證書」！</p>
 
-      <!-- 動態郵票冊分頁切換 -->
       <div class="flex flex-wrap justify-center gap-2 mb-4" id="stamp-book-tabs"></div>
-
       <div id="stamp-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5 overflow-y-auto flex-1 p-1"></div>
 
       <div class="flex gap-3">
@@ -342,7 +344,7 @@
         <button id="btn-close-admin-login" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✖</button>
       </div>
       <h2 class="text-xl font-black text-slate-800 mb-1">登入教師管理後台</h2>
-      <p class="text-xs text-slate-500 mb-4">登入後可設定 Firebase 雲端連線、一鍵自動生成新 3D 島嶼（含空中飛船年級標示）、編輯題庫或重置排行榜。</p>
+      <p class="text-xs text-slate-500 mb-4">登入後可編輯現有島嶼題庫（新增選擇、排序、分類、填空關卡）、調整年級看板或新增島嶼。</p>
 
       <div class="space-y-3 mb-4">
         <div>
@@ -350,7 +352,7 @@
           <input id="admin-account-input" type="text" value="teacher" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none font-bold text-sm">
         </div>
         <div>
-          <label class="block text-xs font-black text-slate-700 mb-1">管理密碼（目前綁定密碼已設定，可在後台修改）</label>
+          <label class="block text-xs font-black text-slate-700 mb-1">管理密碼</label>
           <input id="admin-password-input" type="password" placeholder="請輸入教師管理密碼" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none font-bold text-sm">
         </div>
       </div>
@@ -362,41 +364,134 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 彈窗 6：教師管理控制台（自動新增島嶼 ＋ Firebase 雲端設定）            -->
+  <!-- 彈窗 6：教師管理控制台（編輯現有島嶼 ＋ 多題型追加 ＋ 新增島嶼）        -->
   <!-- ===================================================================== -->
   <div id="modal-admin-console" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border-4 border-slate-800 p-5 sm:p-7 flex flex-col max-h-[94vh] animate-pop">
+    <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl border-4 border-slate-800 p-5 sm:p-7 flex flex-col max-h-[94vh] animate-pop">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
         <div>
-          <span class="text-xs font-black text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">⚡ 教師管理控制台 (Firebase 即時同步版)</span>
-          <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">自動新增 3D 島嶼 ＆ 雲端教室管理</h2>
+          <span class="text-xs font-black text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">⚡ 教師管理控制台 (多題型互動 ＋ 雲端同步版)</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">題庫編輯、多題型關卡與島嶼管理</h2>
         </div>
         <button id="btn-close-admin-console" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✖</button>
       </div>
 
       <!-- 管理後台分頁切換 -->
       <div class="flex flex-wrap gap-2 mb-4">
-        <button id="admin-tab-create" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white shadow cursor-pointer">
+        <button id="admin-tab-manage" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white shadow cursor-pointer">
+          🏝️ 現有島嶼管理 ＆ 編輯題庫 (<span id="admin-island-count">2</span>)
+        </button>
+        <button id="admin-tab-create" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
           ➕ 一鍵自動新增島嶼
         </button>
-        <button id="admin-tab-manage" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
-          🏝️ 現有島嶼管理 (<span id="admin-island-count">2</span>)
-        </button>
         <button id="admin-tab-firebase" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
-          ☁️ Firebase 雲端多人連線設定
+          ☁️ Firebase 雲端與匯出設定
         </button>
       </div>
 
-      <!-- 分頁 1：一鍵自動新增島嶼精靈 -->
-      <div id="admin-panel-create" class="overflow-y-auto flex-1 pr-1">
+      <!-- 分頁 1：現有島嶼列表與「編輯/追加題庫」精靈 -->
+      <div id="admin-panel-manage" class="overflow-y-auto flex-1 pr-1">
+        <!-- 島嶼列表模式 -->
+        <div id="admin-island-list-view">
+          <p class="text-xs text-slate-500 mb-3">點擊任一島嶼的 <strong>「📝 編輯 / 追加題庫」</strong>，即可修改該島飛船年級標籤，或追加「選擇題、排序題、分類題、填空解密」新關卡！</p>
+          <div id="admin-island-list" class="space-y-2.5 mb-4"></div>
+          <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-200">
+            <button id="btn-reset-all-islands" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">
+              🔄 重置為預設雙島（含 4 種示範闖關題型）
+            </button>
+            <button id="btn-clear-leaderboard" type="button" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
+              🧹 清空雲端排行榜分數
+            </button>
+          </div>
+        </div>
+
+        <!-- 單一島嶼深度編輯器（預設隱藏） -->
+        <div id="admin-island-editor-view" class="hidden space-y-3">
+          <div class="flex items-center justify-between bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+            <div class="flex items-center gap-2">
+              <button id="btn-back-island-list" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-black text-xs hover:bg-slate-100 cursor-pointer">
+                ⬅ 返回列表
+              </button>
+              <span id="editor-island-header" class="font-black text-sm text-sky-900">正在編輯：奇妙的空氣島</span>
+            </div>
+            <button id="btn-save-edited-island" type="button" class="btn-3d px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow cursor-pointer">
+              💾 儲存修改並全班同步
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">飛船看板年級標籤</label>
+              <select id="edit-island-grade" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-bold text-sm bg-white">
+                <option value="三上自然">三上自然</option>
+                <option value="三下自然">三下自然</option>
+                <option value="四上自然">四上自然</option>
+                <option value="四下自然">四下自然</option>
+                <option value="五上自然">五上自然</option>
+                <option value="五下自然">五下自然</option>
+                <option value="六上自然">六上自然</option>
+                <option value="六下自然">六下自然</option>
+                <option value="自然探險">自然探險</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">島嶼名稱</label>
+              <input id="edit-island-name" type="text" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-bold text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-black text-slate-700 mb-1">課本單元名稱</label>
+              <input id="edit-island-unit" type="text" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-bold text-sm">
+            </div>
+          </div>
+
+          <!-- 快速新增「非選擇題／選擇題」精靈 -->
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-black text-amber-900">✨ 快速追加新關卡題目（支援 4 種互動闖關玩法）</span>
+              <div class="flex items-center gap-2">
+                <select id="add-q-landmark" class="px-2.5 py-1 rounded-lg border border-amber-400 bg-white font-bold text-xs">
+                  <option value="1">加入地標 1</option>
+                  <option value="2">加入地標 2</option>
+                  <option value="3">加入地標 3</option>
+                  <option value="4">加入地標 4</option>
+                  <option value="5">加入地標 5</option>
+                </select>
+                <select id="add-q-type" class="px-2.5 py-1 rounded-lg border border-amber-400 bg-white font-black text-xs text-indigo-800">
+                  <option value="mc">🎯 單選題 (三選一)</option>
+                  <option value="order">🔢 步驟排序挑戰</option>
+                  <option value="group">🗂️ 概念雙箱分類</option>
+                  <option value="fill">🔑 關鍵字填空解密</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="add-q-dynamic-form" class="space-y-2 text-xs"></div>
+
+            <div class="mt-2.5 flex justify-end">
+              <button id="btn-append-question-to-island" type="button" class="btn-3d px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-xs shadow cursor-pointer">
+                ➕ 將此題加入本島地標
+              </button>
+            </div>
+          </div>
+
+          <!-- 本島現有題目清單預覽與刪除 -->
+          <div>
+            <div class="text-xs font-black text-slate-700 mb-1.5">📋 本島目前所有題目清單（修改完畢請按右上角「儲存修改並全班同步」）：</div>
+            <div id="editor-questions-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 分頁 2：一鍵自動新增島嶼精靈 -->
+      <div id="admin-panel-create" class="hidden overflow-y-auto flex-1 pr-1">
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-3 text-xs text-emerald-900 leading-relaxed">
-          <strong>✨ 自動化造島引擎：</strong>填寫年級、島嶼名稱與題庫後，系統會自動生成海面新島嶼與<strong>上空巡航飛船看板（顯示年級與島名）</strong>，並透過 Firebase 一秒同步給全班！
+          <strong>✨ 支援多題型批次貼上：</strong>除了傳統選擇題，現在也能直接在貼上格式中指定 <code>ORDER</code>（排序）、<code>GROUP</code>（分類）、<code>FILL</code>（填空）！
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
           <div>
-            <label class="block text-xs font-black text-slate-700 mb-1">適用年級（顯示於飛船看板）</label>
-            <select id="new-island-grade" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-bold text-sm bg-white">
+            <label class="block text-xs font-black text-slate-700 mb-1">適用年級（飛船看板）</label>
+            <select id="new-island-grade" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-bold text-sm bg-white">
               <option value="三上自然">三上自然</option>
               <option value="三下自然">三下自然</option>
               <option value="四上自然" selected>四上自然</option>
@@ -405,20 +500,19 @@
               <option value="五下自然">五下自然</option>
               <option value="六上自然">六上自然</option>
               <option value="六下自然">六下自然</option>
-              <option value="跨年級挑戰">跨年級挑戰</option>
             </select>
           </div>
           <div>
             <label class="block text-xs font-black text-slate-700 mb-1">新島嶼名稱</label>
-            <input id="new-island-name" type="text" placeholder="例如：電路能量島" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-bold text-sm">
+            <input id="new-island-name" type="text" placeholder="例如：磁鐵魔法島" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-bold text-sm">
           </div>
           <div>
             <label class="block text-xs font-black text-slate-700 mb-1">課本單元名稱</label>
-            <input id="new-island-unit" type="text" placeholder="例如：好玩的電路" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-bold text-sm">
+            <input id="new-island-unit" type="text" placeholder="例如：磁鐵的奧秘" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-bold text-sm">
           </div>
           <div>
             <label class="block text-xs font-black text-slate-700 mb-1">代表圖示 ＆ 生態色系</label>
-            <select id="new-island-theme" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-bold text-sm bg-white">
+            <select id="new-island-theme" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-bold text-sm bg-white">
               <option value="magnet|🧲">🧲 紫晶磁力島（紫藍）</option>
               <option value="plant|🌿">🌿 翠綠植物島（森林綠）</option>
               <option value="water|💧">💧 珊瑚海洋島（碧海藍）</option>
@@ -428,19 +522,22 @@
           </div>
         </div>
 
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 mb-2 text-xs text-slate-600">
-          <strong>📌 題庫貼上格式（每行一題，用 <code class="bg-slate-200 px-1 rounded">|</code> 或 Excel 複製貼上）：</strong><br>
-          <code class="text-sky-800 font-bold">地標編號(1~5) | 題目內容 | 選項A | 選項B | 選項C | 正確答案(A/B/C) | 提示 | 詳解</code>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 mb-2 text-[11px] text-slate-700 space-y-1">
+          <div><strong>📌 題庫貼上格式（每行一題，用 <code class="bg-slate-200 px-1 rounded">|</code> 分隔）：</strong></div>
+          <div>• <strong>選擇題</strong>：<code class="text-sky-800">地標(1~5) | 題目 | 選項A | 選項B | 選項C | 答案(A/B/C) | 提示 | 詳解</code></div>
+          <div>• <strong>排序題</strong>：<code class="text-indigo-800">地標(1~5) | ORDER | 題目 | 正確步驟1;;步驟2;;步驟3 | 提示 | 詳解</code></div>
+          <div>• <strong>分類題</strong>：<code class="text-emerald-800">地標(1~5) | GROUP | 題目 | 左箱名:項目1,項目2;;右箱名:項目3,項目4 | 提示 | 詳解</code></div>
+          <div>• <strong>填空題</strong>：<code class="text-amber-800">地標(1~5) | FILL | 題目 | 正確關鍵字(可用逗號列多個同義詞) | 提示 | 詳解</code></div>
         </div>
 
         <div class="flex items-center justify-between mb-1">
           <label class="text-xs font-black text-slate-700">新島嶼題目清單：</label>
           <button id="btn-fill-new-island-sample" type="button" class="text-xs font-bold text-emerald-700 hover:underline cursor-pointer">
-            📝 一鍵填入「磁鐵的奧秘」完整 5 地標示範題庫
+            📝 一鍵填入「磁鐵魔法島（含 4 種闖關玩法）」示範題庫
           </button>
         </div>
 
-        <textarea id="new-island-textarea" rows="7" class="w-full p-3 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-mono text-xs text-slate-800 leading-relaxed" placeholder="請貼上題庫內容..."></textarea>
+        <textarea id="new-island-textarea" rows="6" class="w-full p-3 rounded-xl border-2 border-slate-300 font-mono text-xs text-slate-800 leading-relaxed" placeholder="請貼上題庫內容..."></textarea>
 
         <div class="mt-4 flex justify-end">
           <button id="btn-create-new-island" type="button" class="btn-3d px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-sm shadow-lg cursor-pointer">
@@ -449,44 +546,12 @@
         </div>
       </div>
 
-      <!-- 分頁 2：現有島嶼列表與管理 -->
-      <div id="admin-panel-manage" class="hidden overflow-y-auto flex-1 pr-1">
-        <p class="text-xs text-slate-500 mb-3">管理目前海域上的所有 3D 島嶼，可一鍵刪除自訂島嶼或恢復預設雙島。</p>
-        <div id="admin-island-list" class="space-y-2.5 mb-4"></div>
-        <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-200">
-          <button id="btn-reset-all-islands" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">
-            🔄 重置為預設雙島（奇妙的空氣 ＋ 廚房裡的秘密）
-          </button>
-          <button id="btn-clear-leaderboard" type="button" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
-            🧹 清空雲端排行榜分數
-          </button>
-        </div>
-      </div>
-
-      <!-- 分頁 3：Firebase 雲端多人連線設定與教學 -->
+      <!-- 分頁 3：Firebase 雲端連線與匯出 -->
       <div id="admin-panel-firebase" class="hidden overflow-y-auto flex-1 pr-1 space-y-3">
-        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-xs text-amber-950 leading-relaxed">
-          <div class="font-black text-sm text-amber-900 mb-1">🚀 如何開啟「100 人同時在線 ＋ 跨裝置秒級同步」？</div>
-          <ol class="list-decimal pl-4 space-y-1">
-            <li>前往 <a href="https://console.firebase.google.com/" target="_blank" class="underline font-black text-sky-700">Firebase 控制台</a> 免費建立專案，點擊左側「建構 ➔ <strong>Realtime Database</strong> ➔ 建立資料庫（選擇「測試模式」啟動）」。</li>
-            <li>點擊專案設定（齒輪圖示）➔ 新增「網頁應用程式 (<code>&lt;/&gt;</code>)」，複製 <code class="bg-white px-1 rounded">firebaseConfig</code> 物件貼到下方框框。</li>
-            <li>按下「儲存並連線」，全班學生開啟同一個網址時就會自動連線！您也可匯出「已內建此設定的專屬 HTML 檔」更新到 GitHub，學生免設定直接連線！</li>
-          </ol>
-        </div>
-
         <div>
-          <label class="block text-xs font-black text-slate-700 mb-1">貼上 Firebase Config（JSON 或 JS 物件格式皆可）：</label>
-          <textarea id="firebase-config-input" rows="6" class="w-full p-3 rounded-xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none font-mono text-xs text-slate-800" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-project.firebaseapp.com",
-  "databaseURL": "https://your-project-default-rtdb.firebaseio.com",
-  "projectId": "your-project",
-  "storageBucket": "your-project.appspot.com",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}'></textarea>
+          <label class="block text-xs font-black text-slate-700 mb-1">Firebase Config（已綁定您的專案）：</label>
+          <textarea id="firebase-config-input" rows="5" class="w-full p-3 rounded-xl border-2 border-slate-300 font-mono text-xs text-slate-800"></textarea>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-black text-slate-700 mb-1">變更教師管理密碼</label>
@@ -494,13 +559,12 @@
           </div>
           <div class="flex items-end gap-2">
             <button id="btn-save-firebase-config" type="button" class="btn-3d flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs sm:text-sm shadow cursor-pointer">
-              ☁️ 儲存設定並立即連線
+              ☁️ 儲存設定並重新連線
             </button>
           </div>
         </div>
-
         <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs text-slate-500">想把目前的「雲端設定＋所有新島嶼」打包給全班？</span>
+          <span class="text-xs text-slate-500">想將最新題庫與雲端設定打包成單一 HTML 檔？</span>
           <button id="btn-export-configured-html" type="button" class="btn-3d px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-xs shadow cursor-pointer">
             💾 下載已綁定雲端的完整 HTML 檔
           </button>
@@ -513,18 +577,12 @@
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white px-5 py-2.5 rounded-full shadow-2xl border-2 border-amber-400 font-bold text-xs sm:text-sm whitespace-nowrap"></div>
 
   <!-- ===================================================================== -->
-  <!-- JavaScript：Three.js 動態多島嶼引擎 + 空中飛船看板 + Firebase 同步     -->
+  <!-- JavaScript：Three.js 動態多島嶼 + 4 種互動關卡引擎 + 題庫編輯器         -->
   <!-- ===================================================================== -->
   <script id="app-main-script">
-    /* =================================================================== */
-    /* 1. 內建 Firebase 設定（已綁定您的雲端專案與教師管理密碼）              */
-    /* =================================================================== */
     const EMBEDDED_FIREBASE_CONFIG = {"apiKey":"AIzaSyAxdTQjg_apsNg-fP7cKPx1P3c-yEcZU7s","authDomain":"science-island-3d-a8062.firebaseapp.com","databaseURL":"https://science-island-3d-a8062-default-rtdb.firebaseio.com","projectId":"science-island-3d-a8062","storageBucket":"science-island-3d-a8062.firebasestorage.app","messagingSenderId":"95283832357","appId":"1:95283832357:web:7e88ff7139f1790cc2c1cc","measurementId":"G-7HZKN712HR"}; // __EMBEDDED_FIREBASE_MARKER__
     const EMBEDDED_ADMIN_PASS = "0988611662"; // __EMBEDDED_ADMIN_PASS_MARKER__
 
-    /* =================================================================== */
-    /* 2. 島嶼主題調色盤（供自動生成第 3、4、5... 座島嶼輪替使用）            */
-    /* =================================================================== */
     const ISLAND_THEMES = {
       air:     { beach: 0xfef3c7, grass: 0x38bdf8, hill: 0x0284c7, tree1: 0x0284c7, tree2: 0x38bdf8, chestBox: 0x0369a1, chestLid: 0x38bdf8, blimpHex: "#0284c7", blimpNum: 0x0284c7 },
       kitchen: { beach: 0xfde68a, grass: 0x4ade80, hill: 0x22c55e, tree1: 0x15803d, tree2: 0x16a34a, chestBox: 0xb45309, chestLid: 0xf59e0b, blimpHex: "#16a34a", blimpNum: 0x16a34a },
@@ -555,7 +613,7 @@
     }
 
     /* =================================================================== */
-    /* 3. 預設雙單元課本題庫（含 grade 年級標示）                           */
+    /* 預設雙島題庫（內含單選、排序、分類、填空 4 種互動關卡示範）             */
     /* =================================================================== */
     const DEFAULT_ISLAND_LIST = [
       {
@@ -572,16 +630,25 @@
             desc: "海岸邊的氣泡尋蹤港，用塑膠袋、海綿與粉筆找出看不見卻無所不在的空氣！",
             questions: [
               {
+                type: "mc",
                 q: "空氣看不見也摸不著，下列哪一種實驗方法可以證明「塑膠袋裡裝滿了空氣」？",
                 options: ["把裝空氣的塑膠袋壓入水中，稍微鬆開袋口會看到氣泡冒出", "把塑膠袋放在桌子上看它會不會變色", "用放大鏡仔細看塑膠袋裡面"],
-                ans: 0, hint: "想想看課本第 77 頁，把捏緊的空氣塑膠袋放進水裡鬆開袋口會發生什麼事？",
+                ans: 0, hint: "想想看把捏緊的空氣塑膠袋放進水裡鬆開袋口會發生什麼事？",
                 exp: "空氣無色無味看不見，但把裝空氣的塑膠袋放進水中擠壓並鬆開袋口，空氣跑出來就會形成一串串「氣泡」往上冒！"
               },
               {
-                q: "把乾海綿或粉筆放進水裡擠壓或浸泡時，會看到許多小氣泡冒出來，這代表什麼？",
-                options: ["海綿和粉筆裡面的細小空隙也充滿了空氣", "海綿和粉筆遇水融化了", "水自己變熱煮沸了"],
-                ans: 0, hint: "空氣是無所不在的，會鑽進物品微小的縫隙中喔！",
-                exp: "空氣無所不在，海綿和粉筆內部有許多細小孔隙，裡面原本都充滿了空氣，放進水中時空氣被水擠出來就變成氣泡。"
+                type: "group",
+                q: "【分類挑戰】請將下列生活物品依照「內部孔隙含有明顯空氣（放入水中會冒出許多氣泡）」與「表面緊密幾乎沒有孔隙」進行分類：",
+                leftLabel: "🫧 孔隙多、入水會冒氣泡",
+                rightLabel: "🧱 緊密無孔隙、幾乎不冒泡",
+                items: [
+                  { text: "乾海綿", group: 0 },
+                  { text: "粉筆", group: 0 },
+                  { text: "玻璃彈珠", group: 1 },
+                  { text: "不鏽鋼湯匙", group: 1 }
+                ],
+                hint: "海綿和粉筆裡面有許多細小的空隙，原本都住滿了空氣喔！",
+                exp: "海綿與粉筆內部充滿細小孔隙，放入水中時空氣被水擠出形成氣泡；玻璃彈珠與金屬湯匙結構緊密沒有空隙。"
               }
             ]
           },
@@ -590,16 +657,15 @@
             desc: "深藍海灣的潛水鐘基地，考驗為什麼杯子垂直壓入水底，杯底的紙團卻不會溼！",
             questions: [
               {
-                q: "將紙團塞緊在透明杯子底部，把杯子「倒過來垂直壓入水箱底部」再垂直拿出來，杯子裡的紙團會怎麼樣？",
-                options: ["紙團依然是乾的，沒有溼掉", "紙團全部溼透變成一團爛泥", "紙團會自己浮出水面"],
-                ans: 0, hint: "杯子裡原本裝滿了空氣，如果空氣沒有地方跑出去，水進得去嗎？",
-                exp: "因為「空氣占有空間」，杯子垂直倒壓入水中時，杯內的空氣把水擋在外面，所以杯底的紙團完全不會溼！"
-              },
-              {
-                q: "生活中許多物品利用了空氣「占有空間、沒有固定形狀」的特性，下列哪一項做法是為了「排出空氣以節省空間」？",
-                options: ["用真空壓縮袋把厚棉被裡的空氣抽掉再收納", "在洋芋片餅乾包裝袋裡充入滿滿的空氣", "幫扁掉的籃球和游泳圈打氣"],
-                ans: 0, hint: "看看課本第 83 頁右下方，怎麼把蓬鬆的冬衣或棉被變扁平好收納？",
-                exp: "棉被和衣物纖維間充滿空氣而蓬鬆，將袋子裡的空氣排出（抽掉）就能大幅縮小體積、節省收納空間。"
+                type: "order",
+                q: "【步驟排序挑戰】請依序排列「證明空氣占有空間（紙團不溼實驗）」的正確操作順序：",
+                steps: [
+                  "將乾紙團緊緊塞進透明塑膠杯的最底部",
+                  "把杯子「杯口朝下、垂直」壓入裝滿水的水箱底部",
+                  "保持垂直將杯子慢慢拿出水面，檢查杯底紙團依然是乾的"
+                ],
+                hint: "先塞好紙團，再垂直往下壓進水底，最後垂直拿出來觀察！",
+                exp: "因為「空氣占有空間」，杯子垂直倒壓入水中時，杯內空氣把水擋在外面，紙團才不會溼！"
               }
             ]
           },
@@ -608,16 +674,11 @@
             desc: "迎風招展的風車旋風嶺，觀察注射筒推氣與旗子飄揚，認識風的形成與強弱！",
             questions: [
               {
-                q: "在注射筒前端黏一張小紙條，將活塞拉到 20 毫升再往前用力推，紙條會飄動起來。這證明了「風」是怎麼形成的？",
-                options: ["空氣流動所形成的現象", "空氣變冷結冰所形成的", "紙條自己長出翅膀飛起來"],
-                ans: 0, hint: "推動活塞把筒內的空氣擠出來，空氣動起來就變成什麼了？",
-                exp: "「風是空氣流動所形成的現象」。推動注射筒活塞使空氣快速從筒口流出，就能吹動紙條！"
-              },
-              {
-                q: "在操場觀察升旗台上的旗子與手上的風車，怎樣可以看出當時的「風比較強」？",
-                options: ["旗子飄揚得越高、風車轉動得越快", "旗子垂下來完全不動", "風車慢慢轉一圈就停下來"],
-                ans: 0, hint: "空氣流動得越快，風就越強，吹動旗子和風車的力量也越大喔！",
-                exp: "空氣流動得越快、風就越強，因此旗子或頭髮被吹得飄揚越高、風車轉動得越快，都代表風越強！"
+                type: "fill",
+                q: "【密碼解密填空】在注射筒前端黏小紙條，用力推活塞讓空氣流動吹動紙條，證明了「空氣流動所形成的現象」就是自然界中的什麼？（請輸入 1 個中文字）",
+                answers: ["風"],
+                hint: "空氣動起來就變成了吹動旗子和風車的「○」！",
+                exp: "「風」是空氣流動所形成的現象，空氣流動越快、風就越強。"
               }
             ]
           },
@@ -626,16 +687,11 @@
             desc: "高聳的空氣砲發射台，測試注射筒活塞抵住橡皮擦往下壓，探索空氣被壓縮的彈力！",
             questions: [
               {
+                type: "mc",
                 q: "把裝有 20 毫升空氣的注射筒筒口緊緊抵住橡皮擦，用力往下壓活塞再放開手，會觀察到什麼現象？",
                 options: ["活塞可以往下壓（體積變小），放開手後活塞會自動彈回原位", "活塞像石頭一樣完全壓不下去", "活塞壓下去後就永遠卡在最底部不會動"],
-                ans: 0, hint: "課本第 88 頁與 97 頁的學習筆記圖示：空氣可以被「壓○」，放開後會復原！",
-                exp: "空氣占有空間且「可以被壓縮」，被壓縮的空氣具有彈力，因此放開手後活塞會被空氣推回原本 20 毫升的位置！"
-              },
-              {
-                q: "用注射筒前端塞住胡蘿蔔片製成「簡易空氣發射器」，往前推活塞能把胡蘿蔔片發射出去，這是應用空氣的哪些特性？",
-                options: ["空氣可以被壓縮、傳送力量並快速流動推動有重量的物體", "空氣有香味可以吸引胡蘿蔔", "空氣會讓胡蘿蔔變重掉下來"],
-                ans: 0, hint: "課本第 89 頁：被壓縮的空氣能傳送力量、快速流動，使物體移動！",
-                exp: "推動活塞壓縮筒內空氣，累積的力量推開胡蘿蔔片並讓空氣快速流動，就能將胡蘿蔔片發射出去（注意遊戲時絕不可以對人發射喔！）。"
+                ans: 0, hint: "空氣可以被壓縮，放開後會產生彈力復原喔！",
+                exp: "空氣占有空間且「可以被壓縮」，被壓縮的空氣具有彈力，因此放開手後活塞會被推回原位！"
               }
             ]
           },
@@ -644,16 +700,18 @@
             desc: "守護全島藍天的清新綠能燈塔，認識空氣品質指標（AQI）與保護乾淨空氣的行動！",
             questions: [
               {
-                q: "當學校升起代表空氣品質達到「非常不良」或「危害」等級的空氣品質旗幟時，我們應該採取哪種防護措施？",
-                options: ["暫停或停止戶外活動，待在室內緊閉門窗，外出須配戴口罩", "趕快跑到操場進行劇烈跑步比賽", "把教室所有窗戶打開吹大風"],
-                ans: 0, hint: "回想課本第 93 頁知識庫表格，空氣很髒時要保護呼吸道並減少在戶外呼吸髒空氣！",
-                exp: "根據環境部空氣品質指標（AQI），空氣品質達「非常不良」或「危害」時，應暫停戶外活動、緊閉門窗，外出時務必配戴口罩保護健康。"
-              },
-              {
-                q: "下列哪一項日常行動可以減少空氣汙染、幫助維護空氣清新乾淨？",
-                options: ["多搭乘大眾運輸工具或騎腳踏車，並多種樹愛護森林", "在空地露天燃燒稻草和塑膠垃圾", "大量砍伐山坡地的樹木"],
-                ans: 0, hint: "綠色交通、多種樹與風力發電都能減少廢氣與塵土飛揚喔！",
-                exp: "搭乘大眾運輸工具、騎腳踏車、使用風力等低汙染發電以及多種樹，都能有效減少廢氣排放與空氣汙染。"
+                type: "group",
+                q: "【行動分類挑戰】請將下列日常行為分入「守護乾淨空氣」與「造成空氣汙染」兩個分類箱：",
+                leftLabel: "🌱 守護乾淨空氣",
+                rightLabel: "🏭 造成空氣汙染",
+                items: [
+                  { text: "搭乘大眾運輸工具", group: 0 },
+                  { text: "多種樹愛護森林", group: 0 },
+                  { text: "露天燃燒稻草垃圾", group: 1 },
+                  { text: "騎乘未定檢排黑煙機車", group: 1 }
+                ],
+                hint: "減少廢氣排放、增加綠色植物都能保護空氣品質喔！",
+                exp: "綠色交通與多種樹能減少空氣汙染；露天燃燒與排放黑煙則會嚴重危害空氣品質。"
               }
             ]
           }
@@ -673,10 +731,11 @@
             desc: "聳立在西南沙灘的調料罐燈塔，考驗你如何用五官安全分辨白色粉末！",
             questions: [
               {
+                type: "mc",
                 q: "廚房裡有外觀都是白色的「食鹽」和「砂糖」，在不能隨便品嚐的情況下，哪種觀察方法最適合分辨它們？",
                 options: ["用眼睛看顆粒大小、鼻子聞氣味、手摸觸感", "直接抓一大把放進嘴巴吃", "把兩種粉末倒進水溝裡"],
-                ans: 0, hint: "回想自然課教的「五官觀察法」，除了嘴巴以外，還有哪些感官可以幫忙？",
-                exp: "科學觀察時，我們會善用眼睛（視覺）、鼻子（嗅覺）和雙手（觸覺）來比較顆粒大小與氣味特徵，絕對不能隨意品嚐！"
+                ans: 0, hint: "善用眼睛、鼻子與雙手進行觀察，絕對不可隨意品嚐！",
+                exp: "科學觀察時，我們會善用眼睛（視覺）、鼻子（嗅覺）和雙手（觸覺）來比較顆粒大小與氣味特徵。"
               }
             ]
           },
@@ -685,9 +744,10 @@
             desc: "西北方的結晶鹽岩山，隱藏著物質在水中「溶解」與加速溶解的秘密！",
             questions: [
               {
-                q: "把一匙食鹽放進透明水杯中攪拌後，食鹽顆粒看不見了且整杯水依然清澈，這種現象稱為什麼？",
-                options: ["蒸發", "溶解", "結冰"],
-                ans: 1, hint: "物質均勻分散在水中、看不見顆粒也不會沉澱的現象，叫做「溶○」。",
+                type: "fill",
+                q: "【密碼解密填空】把一匙食鹽放進透明水杯中攪拌後，食鹽顆粒看不見了且整杯水依然清澈，這種現象稱為什麼？（請輸入 2 個中文字）",
+                answers: ["溶解"],
+                hint: "物質均勻分散在水中、看不見顆粒也不會沉澱的現象，叫做「溶○」。",
                 exp: "像食鹽或砂糖這樣，均勻分散在水中、看不見顆粒且不會沉澱的現象，就叫做「溶解」。"
               }
             ]
@@ -697,10 +757,18 @@
             desc: "島嶼北峰的紫色魔法泉水，遇到酸性和鹼性水溶液就會變身成不同顏色！",
             questions: [
               {
-                q: "將紫藍色的「紫色高麗菜汁」滴入酸酸的「檸檬汁」中，水溶液會變成什麼顏色？",
-                options: ["偏紅色（粉紅色）", "墨黑色", "亮黃色"],
-                ans: 0, hint: "酸性水溶液（如檸檬汁、食用醋）會讓紫色高麗菜汁變成暖色系的「○紅色」。",
-                exp: "紫色高麗菜汁是天然酸鹼指示劑，遇到檸檬汁、白醋這類「酸性水溶液」會變成漂亮的偏紅色！"
+                type: "group",
+                q: "【酸鹼分類挑戰】將紫色高麗菜汁滴入下列水溶液時，請依變色結果分成「偏紅色（酸性）」與「偏藍綠色（鹼性）」：",
+                leftLabel: "🍓 偏紅色（酸性）",
+                rightLabel: "🌿 偏藍綠色（鹼性）",
+                items: [
+                  { text: "檸檬汁", group: 0 },
+                  { text: "食用白醋", group: 0 },
+                  { text: "小蘇打水", group: 1 },
+                  { text: "肥皂水", group: 1 }
+                ],
+                hint: "酸酸的檸檬汁和白醋屬於酸性；滑滑的小蘇打水和肥皂水屬於鹼性！",
+                exp: "紫色高麗菜汁遇到酸性水溶液（檸檬汁、白醋）會變偏紅色；遇到鹼性水溶液（小蘇打水、肥皂水）會變偏藍綠色。"
               }
             ]
           },
@@ -709,9 +777,10 @@
             desc: "東北方的蘇打火山，小蘇打粉遇上食用醋會產生大量二氧化碳氣泡！",
             questions: [
               {
-                q: "當廚房裡的「小蘇打粉」遇到「食用醋」時，會立刻產生大量氣泡，這些氣泡是什麼氣體？",
-                options: ["氧氣", "二氧化碳", "水蒸氣"],
-                ans: 1, hint: "汽水裡讓人覺得刺刺涼涼的氣泡，也是這同一種氣體喔！",
+                type: "fill",
+                q: "【密碼解密填空】當廚房裡的「小蘇打粉」遇到「食用醋」時，會立刻產生大量氣泡，這些氣泡是什麼氣體？（請輸入 4 個中文字）",
+                answers: ["二氧化碳"],
+                hint: "汽水裡讓人覺得刺刺涼涼的氣泡，也是「二○化○」喔！",
                 exp: "小蘇打（鹼性）與醋（酸性）混合會產生化學反應，釋放出大量的「二氧化碳」氣體。"
               }
             ]
@@ -721,10 +790,15 @@
             desc: "東南港灣的安全實驗基地，通過最終安全考驗就能獲得全島最後一枚郵票！",
             questions: [
               {
-                q: "在廚房做科學實驗時，下列哪一項行為是最安全、最正確的？",
-                options: ["在大人或老師陪同下進行，實驗後洗手並整理桌面", "把廚房所有清潔劑倒在一起混合", "一邊做實驗一邊大口吃零食"],
-                ans: 0, hint: "遵守實驗室與廚房安全規範，不隨意混合不明液體、不邊吃邊做實驗。",
-                exp: "在師長指導下安全操作，不隨意混合清潔劑，實驗後確實清潔雙手，才是真正專業的小小科學家！"
+                type: "order",
+                q: "【步驟排序挑戰】請排出在廚房進行「小蘇打加醋產生氣泡」實驗的正確安全流程：",
+                steps: [
+                  "穿戴好實驗裝備，確認桌面整潔無食物飲料",
+                  "在大人或老師陪同下，將小蘇打粉與醋小心混合觀察",
+                  "實驗結束後整理器材，並用肥皂徹底清洗雙手"
+                ],
+                hint: "先準備安全環境，再進行觀察實驗，最後收拾與洗手！",
+                exp: "遵守實驗前準備、實驗中安全操作、實驗後清潔洗手的流程，才是專業的小小科學家！"
               }
             ]
           }
@@ -733,7 +807,7 @@
     ];
 
     /* =================================================================== */
-    /* 4. 遊戲與雲端連線狀態管理                                            */
+    /* 遊戲與雲端連線狀態管理                                                */
     /* =================================================================== */
     const ROLE_INFO = {
       scientist: { name: "自然觀察家", icon: "🔬", colorHex: 0x0284c7, baseHints: 2 },
@@ -741,7 +815,7 @@
       inventor:  { name: "小小發明家", icon: "⚙️", colorHex: 0xd97706, baseHints: 1 }
     };
 
-    const LS_ISLANDS_KEY = "sci3d_islands_v2";
+    const LS_ISLANDS_KEY = "sci3d_islands_v3";
     const LS_FB_CFG_KEY = "sci3d_firebase_cfg_v2";
     const LS_ADMIN_PASS_KEY = "sci3d_admin_pass_v2";
 
@@ -780,6 +854,11 @@
         if (!isl.grade) isl.grade = "自然探險";
         if (!state.collectedStamps[isl.key]) state.collectedStamps[isl.key] = [];
         if (state.chestOpened[isl.key] === undefined) state.chestOpened[isl.key] = false;
+        (isl.landmarks || []).forEach(lm => {
+          (lm.questions || []).forEach(q => {
+            if (!q.type) q.type = "mc";
+          });
+        });
       });
       if (!islandsList.some(i => i.key === state.currentIslandKey) && islandsList.length > 0) {
         state.currentIslandKey = islandsList[0].key;
@@ -787,7 +866,7 @@
     }
 
     /* =================================================================== */
-    /* 5. Firebase 即時資料庫連線與雙向同步引擎                             */
+    /* Firebase 即時資料庫連線與雙向同步引擎                                 */
     /* =================================================================== */
     function getSavedFirebaseConfig() {
       if (EMBEDDED_FIREBASE_CONFIG) return EMBEDDED_FIREBASE_CONFIG;
@@ -805,7 +884,7 @@
       const dot = document.getElementById("hud-sync-dot");
       if (connected) {
         badge.className = "bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-full text-[11px] font-black";
-        badge.textContent = labelText || "🟢 Firebase 雲端即時連線中";
+        badge.textContent = labelText || "🟢 Firebase 雲端多人同步中";
         dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
       } else {
         badge.className = "bg-slate-100 text-slate-600 border border-slate-300 px-2.5 py-1 rounded-full text-[11px] font-bold";
@@ -837,17 +916,12 @@
         firebaseDb.ref("sci3d/islands").on("value", (snap) => {
           const val = snap.val();
           if (Array.isArray(val) && val.length > 0) {
-            const prevCount = islandsList.length;
             islandsList = val;
             ensureStateContainers();
             rebuildDynamicWorld();
             renderSetupIslandCards();
             updateHUD();
             renderAdminIslandList();
-            if (islandsList.length > prevCount && prevCount > 0) {
-              const newest = islandsList[islandsList.length - 1];
-              showToast(`🏝️ 老師剛剛在雲端新增了【${newest.grade}｜${newest.name}】，快去航行探索吧！`);
-            }
           } else {
             firebaseDb.ref("sci3d/islands").set(islandsList);
           }
@@ -889,9 +963,10 @@
     }
 
     function saveIslandsToStorageAndCloud() {
-      localStorage.setItem(LS_ISLANDS_KEY, JSON.stringify(islandsList));
+      const cleanList = JSON.parse(JSON.stringify(islandsList, (k, v) => (k.startsWith("_") ? undefined : v)));
+      localStorage.setItem(LS_ISLANDS_KEY, JSON.stringify(cleanList));
       if (isFirebaseConnected && firebaseDb) {
-        firebaseDb.ref("sci3d/islands").set(islandsList);
+        firebaseDb.ref("sci3d/islands").set(cleanList);
       }
     }
 
@@ -904,7 +979,7 @@
     ensureStateContainers();
 
     /* =================================================================== */
-    /* 6. Three.js 動態多島嶼 3D 場景建構引擎 + 空中飛船看板工廠             */
+    /* Three.js 動態多島嶼 3D 場景建構引擎 + 空中飛船看板工廠                 */
     /* =================================================================== */
     const container = document.getElementById("three-container");
     const scene = new THREE.Scene();
@@ -982,7 +1057,6 @@
       canvas.height = 256;
       const ctx = canvas.getContext("2d");
 
-      // 外框陰影與白底卡片
       ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
       roundRectCanvas(ctx, 18, 22, 736, 218, 38);
       ctx.fill();
@@ -991,13 +1065,11 @@
       roundRectCanvas(ctx, 12, 12, 736, 218, 38);
       ctx.fill();
 
-      // 彩色粗邊框
       ctx.lineWidth = 12;
       ctx.strokeStyle = accentHex || "#0284c7";
       roundRectCanvas(ctx, 12, 12, 736, 218, 38);
       ctx.stroke();
 
-      // 上方年級膠囊標籤
       const pillText = `🎓 ${gradeText || "自然探險"}`;
       ctx.fillStyle = accentHex || "#0284c7";
       roundRectCanvas(ctx, 224, 30, 312, 54, 27);
@@ -1009,7 +1081,6 @@
       ctx.textBaseline = "middle";
       ctx.fillText(pillText, 380, 58);
 
-      // 下方主島嶼名稱
       ctx.fillStyle = "#0f172a";
       const mainLabel = `${badge || "🏝️"} ${islandName}`;
       const fontSize = mainLabel.length > 9 ? 50 : 60;
@@ -1025,26 +1096,19 @@
       const blimpRoot = new THREE.Group();
       blimpRoot.position.set(center.x, 7.2, center.z - 1.5);
 
-      // 1. 3D 飛船氣囊本體
       const hullGeo = new THREE.SphereGeometry(1.15, 24, 16);
       hullGeo.scale(2.1, 0.85, 0.85);
-      const hullMat = new THREE.MeshStandardMaterial({ color: theme.blimpNum || 0x0284c7, roughness: 0.35 });
-      const hullMesh = new THREE.Mesh(hullGeo, hullMat);
+      const hullMesh = new THREE.Mesh(hullGeo, new THREE.MeshStandardMaterial({ color: theme.blimpNum || 0x0284c7, roughness: 0.35 }));
       hullMesh.position.y = 2.15;
       hullMesh.castShadow = true;
       blimpRoot.add(hullMesh);
 
-      // 飛船中央金色裝飾環
       const stripeGeo = new THREE.CylinderGeometry(0.99, 0.99, 0.45, 24);
       stripeGeo.rotateZ(Math.PI / 2);
-      const stripeMesh = new THREE.Mesh(
-        stripeGeo,
-        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 })
-      );
+      const stripeMesh = new THREE.Mesh(stripeGeo, new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 }));
       stripeMesh.position.y = 2.15;
       blimpRoot.add(stripeMesh);
 
-      // 飛船尾翼
       const finMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b });
       const finV = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.35, 0.08), finMat);
       finV.position.set(-2.1, 2.15, 0);
@@ -1054,7 +1118,6 @@
       finH.position.set(-2.1, 2.15, 0);
       blimpRoot.add(finH);
 
-      // 兩條懸掛鋼索
       const ropeMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
       [-1.45, 1.45].forEach(rx => {
         const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.15, 8), ropeMat);
@@ -1062,19 +1125,13 @@
         blimpRoot.add(rope);
       });
 
-      // 2. 懸掛式高解析度橫幅看板 (自動朝向攝影機，方便任何角度閱讀)
       const bannerTex = createBannerTexture(isl.grade, isl.name, isl.badge, theme.blimpHex);
-      const bannerSpriteMat = new THREE.SpriteMaterial({ map: bannerTex, transparent: true });
-      const bannerSprite = new THREE.Sprite(bannerSpriteMat);
+      const bannerSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: bannerTex, transparent: true }));
       bannerSprite.scale.set(6.4, 2.15, 1);
       bannerSprite.position.set(0, 0.05, 0);
       blimpRoot.add(bannerSprite);
 
-      // 3. 飛船與看板點擊熱區（點擊即可直接航行至該島嶼）
-      const hitMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(6.6, 4.2, 2.5),
-        new THREE.MeshBasicMaterial({ visible: false })
-      );
+      const hitMesh = new THREE.Mesh(new THREE.BoxGeometry(6.6, 4.2, 2.5), new THREE.MeshBasicMaterial({ visible: false }));
       hitMesh.position.y = 1.1;
       hitMesh.userData = { type: "island_ground", islandKey: isl.key };
       blimpRoot.add(hitMesh);
@@ -1094,18 +1151,12 @@
       trunk.castShadow = true;
       tree.add(trunk);
 
-      const leaves1 = new THREE.Mesh(
-        new THREE.ConeGeometry(0.95 * scale, 1.5 * scale, 8),
-        new THREE.MeshStandardMaterial({ color: c1 })
-      );
+      const leaves1 = new THREE.Mesh(new THREE.ConeGeometry(0.95 * scale, 1.5 * scale, 8), new THREE.MeshStandardMaterial({ color: c1 }));
       leaves1.position.y = 1.45 * scale;
       leaves1.castShadow = true;
       tree.add(leaves1);
 
-      const leaves2 = new THREE.Mesh(
-        new THREE.ConeGeometry(0.72 * scale, 1.2 * scale, 8),
-        new THREE.MeshStandardMaterial({ color: c2 })
-      );
+      const leaves2 = new THREE.Mesh(new THREE.ConeGeometry(0.72 * scale, 1.2 * scale, 8), new THREE.MeshStandardMaterial({ color: c2 }));
       leaves2.position.y = 2.1 * scale;
       leaves2.castShadow = true;
       tree.add(leaves2);
@@ -1128,7 +1179,6 @@
         isl._center = center;
         const theme = ISLAND_THEMES[isl.themeKey] || ISLAND_THEMES.air;
 
-        // 島嶼上空飛船與年級名稱看板
         createIslandBlimpBanner(worldDynamicGroup, isl, center, theme);
 
         const beach = new THREE.Mesh(
@@ -1186,10 +1236,7 @@
         if (state.chestOpened[isl.key]) chestLid.rotation.x = -0.65;
         chestGroup.add(chestLid);
 
-        const chestHitbox = new THREE.Mesh(
-          new THREE.BoxGeometry(1.4, 1.4, 1.4),
-          new THREE.MeshBasicMaterial({ visible: false })
-        );
+        const chestHitbox = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), new THREE.MeshBasicMaterial({ visible: false }));
         chestHitbox.position.y = 0.5;
         chestHitbox.userData = { type: "chest", islandKey: isl.key };
         chestGroup.add(chestHitbox);
@@ -1270,16 +1317,15 @@
           group.add(building);
 
           const isDone = (state.collectedStamps[isl.key] || []).includes(lm.id);
-          const ringMat = new THREE.MeshBasicMaterial({ color: isDone ? 0x10b981 : 0xfef08a, side: THREE.DoubleSide });
-          const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.72, 24), ringMat);
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(0.55, 0.72, 24),
+            new THREE.MeshBasicMaterial({ color: isDone ? 0x10b981 : 0xfef08a, side: THREE.DoubleSide })
+          );
           ring.rotation.x = -Math.PI / 2;
           ring.position.y = 2.45;
           group.add(ring);
 
-          const hitbox = new THREE.Mesh(
-            new THREE.CylinderGeometry(1.3, 1.3, 2.8, 12),
-            new THREE.MeshBasicMaterial({ visible: false })
-          );
+          const hitbox = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 2.8, 12), new THREE.MeshBasicMaterial({ visible: false }));
           hitbox.position.y = 1.3;
           hitbox.userData = { type: "landmark", islandKey: isl.key, landmarkId: lm.id };
           group.add(hitbox);
@@ -1298,10 +1344,7 @@
     bodyMesh.castShadow = true;
     playerGroup.add(bodyMesh);
 
-    const headMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.36, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0xfed7aa })
-    );
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfed7aa }));
     headMesh.position.y = 1.25;
     headMesh.castShadow = true;
     playerGroup.add(headMesh);
@@ -1328,9 +1371,6 @@
 
     rebuildDynamicWorld();
 
-    /* =================================================================== */
-    /* 7. 島嶼航行切換與 3D 射線互動                                        */
-    /* =================================================================== */
     function switchActiveIsland(islKey, announce = true) {
       const isl = getIslandByKey(islKey);
       if (!isl) return;
@@ -1408,7 +1448,7 @@
       playerTargetPos.set(c.x, 0.5, c.z + 0.3);
 
       if (state.chestOpened[islKey]) {
-        showToast(`✨ 【${isl.chestName}】已經開啟過囉！快去收集本島全部 5 枚地標郵票吧！`);
+        showToast(`✨ 【${isl.chestName}】已經開啟過囉！`);
         return;
       }
       state.chestOpened[islKey] = true;
@@ -1419,11 +1459,11 @@
       state.stars += bonusStars;
       updateHUD();
       syncPlayerProgressToCloud();
-      showToast(`🎁 發現【${isl.chestName}】！${state.role === "explorer" ? "【叢林尋寶家】雙倍加成，" : ""}獲得 ⭐ +${bonusStars} 顆星星！`);
+      showToast(`🎁 發現【${isl.chestName}】！獲得 ⭐ +${bonusStars} 顆星星！`);
     }
 
     /* =================================================================== */
-    /* 8. 闖關答題介面                                                      */
+    /* 多題型互動闖關引擎（單選 MC / 排序 ORDER / 分類 GROUP / 填空 FILL）     */
     /* =================================================================== */
     let quizSession = { islandKey: "air", landmark: null, qIdx: 0, hintsLeft: 2, answered: false };
 
@@ -1450,32 +1490,303 @@
       document.getElementById("modal-quiz").classList.remove("hidden");
     }
 
+    function finalizeQuestionResult(isCorrect, qObj) {
+      if (!isCorrect && state.shieldAvailable) {
+        state.shieldAvailable = false;
+        showToast("⚙️【小小發明家】護盾發動！幫你擋掉一次失誤，請再試一次！");
+        return false;
+      }
+
+      quizSession.answered = true;
+      const expBox = document.getElementById("quiz-explanation-box");
+      const heading = document.getElementById("quiz-result-heading");
+      expBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-400", "bg-rose-50", "border-rose-400");
+
+      if (isCorrect) {
+        const reward = qObj.type && qObj.type !== "mc" ? 3 : 2;
+        state.stars += reward;
+        updateHUD();
+        syncPlayerProgressToCloud();
+        expBox.classList.add("bg-emerald-50", "border-emerald-400");
+        heading.innerHTML = `<span class="text-emerald-700">🎉 挑戰成功！獲得 ⭐ +${reward} 顆星星</span>`;
+      } else {
+        expBox.classList.add("bg-rose-50", "border-rose-400");
+        heading.innerHTML = '<span class="text-rose-700">💡 差一點點！來看看正確解答與科學解析：</span>';
+      }
+
+      document.getElementById("quiz-explanation-text").textContent = qObj.exp || "這是本單元的重點概念喔！";
+      const isLast = quizSession.qIdx >= quizSession.landmark.questions.length - 1;
+      document.getElementById("btn-quiz-next").textContent = isLast ? "完成關卡並領取紀念郵票 ➔" : "繼續下一題 ➔";
+      return true;
+    }
+
     function renderQuizQuestion() {
       const lm = quizSession.landmark;
       const qObj = lm.questions[quizSession.qIdx];
+      const qType = qObj.type || "mc";
       quizSession.answered = false;
 
+      const modeLabels = {
+        mc: "🎯 單選挑戰",
+        order: "🔢 步驟排序挑戰",
+        group: "🗂️ 概念雙箱分類",
+        fill: "🔑 關鍵字填空解密"
+      };
+      document.getElementById("quiz-mode-badge").textContent = modeLabels[qType] || "🎯 單選挑戰";
       document.getElementById("quiz-q-counter").textContent = `第 ${quizSession.qIdx + 1} / ${lm.questions.length} 題`;
       document.getElementById("quiz-icon").textContent = lm.icon;
       document.getElementById("quiz-question").textContent = qObj.q;
       document.getElementById("quiz-hint-box").classList.add("hidden");
       document.getElementById("quiz-explanation-box").classList.add("hidden");
 
-      const optContainer = document.getElementById("quiz-options");
-      optContainer.innerHTML = "";
-      const letters = ["A", "B", "C", "D"];
+      const area = document.getElementById("quiz-interactive-area");
+      area.innerHTML = "";
 
-      qObj.options.forEach((optText, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn-3d w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-400 font-bold text-slate-800 text-sm sm:text-base flex items-center gap-3 cursor-pointer transition";
-        btn.innerHTML = `
-          <span class="w-8 h-8 rounded-full bg-sky-100 text-sky-800 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
-          <span class="flex-1">${optText}</span>
+      if (qType === "mc") {
+        // 模式 1：三選一單選題
+        const optContainer = document.createElement("div");
+        optContainer.className = "flex flex-col gap-2.5";
+        const letters = ["A", "B", "C", "D"];
+
+        qObj.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-3d w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-400 font-bold text-slate-800 text-sm sm:text-base flex items-center gap-3 cursor-pointer transition";
+          btn.innerHTML = `
+            <span class="w-8 h-8 rounded-full bg-sky-100 text-sky-800 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+            <span class="flex-1">${optText}</span>
+          `;
+          btn.addEventListener("click", () => {
+            if (quizSession.answered) return;
+            const isCorrect = idx === qObj.ans;
+            if (!finalizeQuestionResult(isCorrect, qObj)) {
+              btn.disabled = true;
+              btn.classList.add("opacity-40", "bg-rose-50", "border-rose-300");
+              return;
+            }
+            optContainer.querySelectorAll("button").forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === qObj.ans) b.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+              else if (bIdx === idx && !isCorrect) b.classList.add("border-rose-400", "bg-rose-50", "text-rose-900");
+            });
+          });
+          optContainer.appendChild(btn);
+        });
+        area.appendChild(optContainer);
+
+      } else if (qType === "order") {
+        // 模式 2：步驟排序挑戰
+        const correctSteps = qObj.steps || [];
+        const pool = correctSteps.map((text, idx) => ({ text, origIdx: idx }));
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        let chosen = [];
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "space-y-3";
+        wrapper.innerHTML = `
+          <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black text-indigo-800">📋 你的排列順序（依序點擊下方卡片排入）：</span>
+              <button type="button" id="btn-order-clear" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">🔄 重新排列</button>
+            </div>
+            <div id="order-slots" class="space-y-1.5 min-h-[60px]"></div>
+          </div>
+          <div id="order-pool" class="space-y-2"></div>
+          <button type="button" id="btn-order-submit" class="btn-3d w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm shadow cursor-pointer">
+            ✅ 確認順序並送出答案
+          </button>
         `;
-        btn.addEventListener("click", () => submitQuizAnswer(idx));
-        optContainer.appendChild(btn);
-      });
+        area.appendChild(wrapper);
+
+        function redrawOrder() {
+          const slotsEl = wrapper.querySelector("#order-slots");
+          const poolEl = wrapper.querySelector("#order-pool");
+          slotsEl.innerHTML = "";
+          poolEl.innerHTML = "";
+
+          if (chosen.length === 0) {
+            slotsEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-3 font-bold">請點擊下方的步驟卡片，依序排在這裡</div>';
+          } else {
+            chosen.forEach((item, sIdx) => {
+              const row = document.createElement("div");
+              row.className = "bg-white border-2 border-indigo-400 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-2";
+              row.innerHTML = `<span class="w-6 h-6 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center shrink-0">${sIdx + 1}</span><span>${item.text}</span>`;
+              slotsEl.appendChild(row);
+            });
+          }
+
+          pool.forEach(item => {
+            const isPicked = chosen.includes(item);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.disabled = isPicked || quizSession.answered;
+            btn.className = `w-full text-left px-3.5 py-2.5 rounded-xl border-2 font-bold text-xs sm:text-sm transition ${
+              isPicked ? "bg-slate-100 border-slate-200 text-slate-400 opacity-50" : "bg-white border-slate-300 hover:border-indigo-400 hover:bg-indigo-50 text-slate-800 cursor-pointer"
+            }`;
+            btn.textContent = item.text;
+            btn.addEventListener("click", () => {
+              if (quizSession.answered || isPicked) return;
+              chosen.push(item);
+              redrawOrder();
+            });
+            poolEl.appendChild(btn);
+          });
+        }
+
+        wrapper.querySelector("#btn-order-clear").addEventListener("click", () => {
+          if (quizSession.answered) return;
+          chosen = [];
+          redrawOrder();
+        });
+
+        wrapper.querySelector("#btn-order-submit").addEventListener("click", () => {
+          if (quizSession.answered) return;
+          if (chosen.length < correctSteps.length) {
+            showToast("⚠️ 請把所有步驟卡片都排進上方順序框再送出喔！");
+            return;
+          }
+          const isCorrect = chosen.every((item, idx) => item.origIdx === idx);
+          if (!finalizeQuestionResult(isCorrect, qObj)) {
+            chosen = [];
+            redrawOrder();
+          } else {
+            redrawOrder();
+          }
+        });
+
+        redrawOrder();
+
+      } else if (qType === "group") {
+        // 模式 3：雙箱概念分類挑戰
+        const items = (qObj.items || []).map((it, idx) => ({ ...it, id: idx, assigned: null }));
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        let activeBucket = 0;
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "space-y-3";
+        wrapper.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <div id="bucket-0" class="p-3 rounded-2xl border-2 border-sky-500 bg-sky-50 cursor-pointer transition">
+              <div class="font-black text-xs sm:text-sm text-sky-900 mb-1.5 text-center">${qObj.leftLabel || "分類 A"}</div>
+              <div id="bucket-0-list" class="flex flex-wrap gap-1.5 min-h-[44px] justify-center"></div>
+            </div>
+            <div id="bucket-1" class="p-3 rounded-2xl border-2 border-slate-300 bg-emerald-50/70 cursor-pointer transition">
+              <div class="font-black text-xs sm:text-sm text-emerald-900 mb-1.5 text-center">${qObj.rightLabel || "分類 B"}</div>
+              <div id="bucket-1-list" class="flex flex-wrap gap-1.5 min-h-[44px] justify-center"></div>
+            </div>
+          </div>
+          <div class="text-center text-[11px] font-bold text-slate-500">👆 先點選上方左箱或右箱，再點擊下方待分類卡片放入箱中（點箱內卡片可退回）</div>
+          <div id="group-pool" class="flex flex-wrap gap-2 justify-center p-2.5 bg-slate-50 rounded-2xl border border-slate-200 min-h-[52px]"></div>
+          <button type="button" id="btn-group-submit" class="btn-3d w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm shadow cursor-pointer">
+            ✅ 確認分類並送出答案
+          </button>
+        `;
+        area.appendChild(wrapper);
+
+        const b0 = wrapper.querySelector("#bucket-0");
+        const b1 = wrapper.querySelector("#bucket-1");
+
+        function updateBucketHighlight() {
+          b0.className = activeBucket === 0
+            ? "p-3 rounded-2xl border-3 border-sky-600 bg-sky-100 shadow cursor-pointer transition"
+            : "p-3 rounded-2xl border-2 border-slate-300 bg-sky-50/60 cursor-pointer transition";
+          b1.className = activeBucket === 1
+            ? "p-3 rounded-2xl border-3 border-emerald-600 bg-emerald-100 shadow cursor-pointer transition"
+            : "p-3 rounded-2xl border-2 border-slate-300 bg-emerald-50/60 cursor-pointer transition";
+        }
+
+        b0.addEventListener("click", () => { if (!quizSession.answered) { activeBucket = 0; updateBucketHighlight(); } });
+        b1.addEventListener("click", () => { if (!quizSession.answered) { activeBucket = 1; updateBucketHighlight(); } });
+
+        function redrawGroup() {
+          const l0 = wrapper.querySelector("#bucket-0-list");
+          const l1 = wrapper.querySelector("#bucket-1-list");
+          const poolEl = wrapper.querySelector("#group-pool");
+          l0.innerHTML = "";
+          l1.innerHTML = "";
+          poolEl.innerHTML = "";
+
+          items.forEach(it => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "px-3 py-1.5 rounded-xl font-black text-xs shadow-sm border cursor-pointer transition ";
+            if (it.assigned === null) {
+              chip.className += "bg-white border-slate-300 hover:border-amber-400 text-slate-800";
+              chip.textContent = it.text;
+              chip.addEventListener("click", () => {
+                if (quizSession.answered) return;
+                it.assigned = activeBucket;
+                redrawGroup();
+              });
+              poolEl.appendChild(chip);
+            } else {
+              chip.className += it.assigned === 0
+                ? "bg-sky-600 text-white border-sky-700"
+                : "bg-emerald-600 text-white border-emerald-700";
+              chip.textContent = `${it.text} ✕`;
+              chip.addEventListener("click", () => {
+                if (quizSession.answered) return;
+                it.assigned = null;
+                redrawGroup();
+              });
+              (it.assigned === 0 ? l0 : l1).appendChild(chip);
+            }
+          });
+          updateBucketHighlight();
+        }
+
+        wrapper.querySelector("#btn-group-submit").addEventListener("click", () => {
+          if (quizSession.answered) return;
+          if (items.some(it => it.assigned === null)) {
+            showToast("⚠️ 還有卡片尚未放進分類箱喔！");
+            return;
+          }
+          const isCorrect = items.every(it => it.assigned === it.group);
+          if (!finalizeQuestionResult(isCorrect, qObj)) {
+            items.forEach(it => { if (it.assigned !== it.group) it.assigned = null; });
+            redrawGroup();
+          }
+        });
+
+        redrawGroup();
+
+      } else if (qType === "fill") {
+        // 模式 4：關鍵字填空解密
+        const wrapper = document.createElement("div");
+        wrapper.className = "space-y-3 bg-slate-50 border-2 border-slate-200 rounded-2xl p-4";
+        wrapper.innerHTML = `
+          <label class="block text-xs font-black text-slate-700">🔑 請輸入科學關鍵字密碼：</label>
+          <input id="fill-answer-input" type="text" placeholder="請在此輸入答案..." class="w-full px-4 py-3 rounded-xl border-2 border-sky-400 focus:border-sky-600 focus:outline-none font-black text-base text-slate-900 bg-white">
+          <button type="button" id="btn-fill-submit" class="btn-3d w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm shadow cursor-pointer">
+            🔓 解開機關密碼
+          </button>
+        `;
+        area.appendChild(wrapper);
+
+        const inputEl = wrapper.querySelector("#fill-answer-input");
+        wrapper.querySelector("#btn-fill-submit").addEventListener("click", () => {
+          if (quizSession.answered) return;
+          const userVal = inputEl.value.trim().toLowerCase();
+          if (!userVal) {
+            showToast("⚠️ 請先輸入關鍵字答案再送出喔！");
+            return;
+          }
+          const validAns = (qObj.answers || []).map(a => String(a).trim().toLowerCase());
+          const isCorrect = validAns.some(a => userVal === a || userVal.includes(a));
+          if (!finalizeQuestionResult(isCorrect, qObj)) {
+            inputEl.value = "";
+            inputEl.focus();
+          } else {
+            inputEl.disabled = true;
+          }
+        });
+      }
     }
 
     document.getElementById("btn-use-hint").addEventListener("click", () => {
@@ -1492,53 +1803,6 @@
       document.getElementById("quiz-hint-text").textContent = qObj.hint || "仔細閱讀題目關鍵字，回想課本中的科學現象！";
       hintBox.classList.remove("hidden");
     });
-
-    function submitQuizAnswer(chosenIdx) {
-      if (quizSession.answered) return;
-      const qObj = quizSession.landmark.questions[quizSession.qIdx];
-      const isCorrect = chosenIdx === qObj.ans;
-
-      if (!isCorrect && state.shieldAvailable) {
-        state.shieldAvailable = false;
-        showToast("⚙️【小小發明家】護盾發動！幫你擋掉一次失誤，請再選一次！");
-        const btns = document.getElementById("quiz-options").querySelectorAll("button");
-        btns[chosenIdx].disabled = true;
-        btns[chosenIdx].classList.add("opacity-40", "bg-rose-50", "border-rose-300");
-        return;
-      }
-
-      quizSession.answered = true;
-      const btns = document.getElementById("quiz-options").querySelectorAll("button");
-      btns.forEach((b, idx) => {
-        b.disabled = true;
-        if (idx === qObj.ans) {
-          b.classList.remove("border-slate-200", "bg-white");
-          b.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
-        } else if (idx === chosenIdx && !isCorrect) {
-          b.classList.remove("border-slate-200", "bg-white");
-          b.classList.add("border-rose-400", "bg-rose-50", "text-rose-900");
-        }
-      });
-
-      const expBox = document.getElementById("quiz-explanation-box");
-      const heading = document.getElementById("quiz-result-heading");
-      expBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-400", "bg-rose-50", "border-rose-400");
-
-      if (isCorrect) {
-        state.stars += 2;
-        updateHUD();
-        syncPlayerProgressToCloud();
-        expBox.classList.add("bg-emerald-50", "border-emerald-400");
-        heading.innerHTML = '<span class="text-emerald-700">🎉 答對了！獲得 ⭐ +2 顆星星</span>';
-      } else {
-        expBox.classList.add("bg-rose-50", "border-rose-400");
-        heading.innerHTML = '<span class="text-rose-700">💡 差一點點！來看看科學詳解：</span>';
-      }
-
-      document.getElementById("quiz-explanation-text").textContent = qObj.exp || "這是本單元的重點概念喔！";
-      const isLast = quizSession.qIdx >= quizSession.landmark.questions.length - 1;
-      document.getElementById("btn-quiz-next").textContent = isLast ? "完成關卡並領取紀念郵票 ➔" : "繼續下一題 ➔";
-    }
 
     document.getElementById("btn-quiz-next").addEventListener("click", () => {
       const isLast = quizSession.qIdx >= quizSession.landmark.questions.length - 1;
@@ -1578,7 +1842,7 @@
     }
 
     /* =================================================================== */
-    /* 9. 動態介面渲染：首頁島嶼卡、HUD 切換列、郵票冊、即時排行榜           */
+    /* 動態介面渲染：首頁島嶼卡、HUD 切換列、郵票冊、即時排行榜               */
     /* =================================================================== */
     function renderSetupIslandCards() {
       const container = document.getElementById("island-selector-cards");
@@ -1640,11 +1904,8 @@
       });
 
       const certBtn = document.getElementById("btn-open-cert-hud");
-      if (curStamps >= curIsl.landmarks.length) {
-        certBtn.classList.remove("hidden");
-      } else {
-        certBtn.classList.add("hidden");
-      }
+      if (curStamps >= curIsl.landmarks.length) certBtn.classList.remove("hidden");
+      else certBtn.classList.add("hidden");
 
       const pills = document.getElementById("quick-landmark-pills");
       pills.innerHTML = "";
@@ -1701,11 +1962,8 @@
       });
 
       const certShortcut = document.getElementById("btn-stamps-to-cert");
-      if ((state.collectedStamps[tabKey] || []).length >= isl.landmarks.length) {
-        certShortcut.classList.remove("hidden");
-      } else {
-        certShortcut.classList.add("hidden");
-      }
+      if ((state.collectedStamps[tabKey] || []).length >= isl.landmarks.length) certShortcut.classList.remove("hidden");
+      else certShortcut.classList.add("hidden");
     }
 
     document.getElementById("btn-open-stampbook").addEventListener("click", () => {
@@ -1725,7 +1983,7 @@
       const notice = document.getElementById("leaderboard-notice");
       notice.textContent = isFirebaseConnected
         ? "🟢 已連線 Firebase 雲端資料庫！全班同學的星星數與總集章即時同步中。"
-        : "⚪ 目前為本機單機模式（尚未設定 Firebase 雲端），僅顯示本機探險紀錄。";
+        : "⚪ 目前為本機單機模式，僅顯示本機探險紀錄。";
 
       const players = Object.values(leaderboardData).sort((a, b) => {
         if (b.stars !== a.stars) return b.stars - a.stars;
@@ -1788,18 +2046,18 @@
     });
 
     /* =================================================================== */
-    /* 10. 教師管理帳號與自動新增島嶼後台                                     */
+    /* 教師管理後台：原有島嶼編輯器 ＋ 多題型追加 ＋ 新增島嶼精靈             */
     /* =================================================================== */
     let isAdminAuthenticated = false;
+    let editingIslandDraft = null;
 
     function getAdminPassword() {
       return localStorage.getItem(LS_ADMIN_PASS_KEY) || EMBEDDED_ADMIN_PASS;
     }
 
     function openAdminFlow() {
-      if (isAdminAuthenticated) {
-        openAdminConsole();
-      } else {
+      if (isAdminAuthenticated) openAdminConsole();
+      else {
         document.getElementById("admin-password-input").value = "";
         document.getElementById("modal-admin-login").classList.remove("hidden");
       }
@@ -1825,7 +2083,7 @@
     });
 
     function switchAdminTab(tab) {
-      ["create", "manage", "firebase"].forEach(t => {
+      ["manage", "create", "firebase"].forEach(t => {
         const btn = document.getElementById(`admin-tab-${t}`);
         const panel = document.getElementById(`admin-panel-${t}`);
         if (t === tab) {
@@ -1838,19 +2096,21 @@
       });
     }
 
-    document.getElementById("admin-tab-create").addEventListener("click", () => switchAdminTab("create"));
     document.getElementById("admin-tab-manage").addEventListener("click", () => {
+      document.getElementById("admin-island-editor-view").classList.add("hidden");
+      document.getElementById("admin-island-list-view").classList.remove("hidden");
       renderAdminIslandList();
       switchAdminTab("manage");
     });
+    document.getElementById("admin-tab-create").addEventListener("click", () => switchAdminTab("create"));
     document.getElementById("admin-tab-firebase").addEventListener("click", () => switchAdminTab("firebase"));
 
     function openAdminConsole() {
+      document.getElementById("admin-island-editor-view").classList.add("hidden");
+      document.getElementById("admin-island-list-view").classList.remove("hidden");
       renderAdminIslandList();
       const cfg = getSavedFirebaseConfig();
-      if (cfg) {
-        document.getElementById("firebase-config-input").value = JSON.stringify(cfg, null, 2);
-      }
+      if (cfg) document.getElementById("firebase-config-input").value = JSON.stringify(cfg, null, 2);
       document.getElementById("admin-new-pass-input").value = getAdminPassword();
       document.getElementById("modal-admin-console").classList.remove("hidden");
     }
@@ -1859,19 +2119,331 @@
       document.getElementById("modal-admin-console").classList.add("hidden");
     });
 
+    /* --- 渲染現有島嶼列表（含「編輯/追加題庫」按鈕） --- */
+    function renderAdminIslandList() {
+      document.getElementById("admin-island-count").textContent = islandsList.length;
+      const list = document.getElementById("admin-island-list");
+      list.innerHTML = "";
+
+      islandsList.forEach((isl, idx) => {
+        const totalQ = isl.landmarks.reduce((acc, l) => acc + l.questions.length, 0);
+        const row = document.createElement("div");
+        row.className = "flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl border-2 border-slate-200 bg-slate-50";
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${isl.badge || "🏝️"}</span>
+            <div>
+              <div class="font-black text-sm text-slate-800">#${idx + 1} [${isl.grade || "自然"}] ${isl.name} <span class="text-xs font-bold text-sky-700">(${isl.unitTitle})</span></div>
+              <div class="text-[11px] text-slate-500">共 ${isl.landmarks.length} 座地標・${totalQ} 道闖關題目</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-edit="${isl.key}" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-black text-xs cursor-pointer">
+              📝 編輯 / 追加題庫
+            </button>
+            <button type="button" data-goto="${isl.key}" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs cursor-pointer">
+              ⛵ 前往視察
+            </button>
+            ${islandsList.length > 1 ? `
+              <button type="button" data-del="${isl.key}" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
+                🗑️ 刪除
+              </button>
+            ` : ""}
+          </div>
+        `;
+        row.querySelector("[data-edit]").addEventListener("click", () => openIslandEditor(isl.key));
+        row.querySelector("[data-goto]").addEventListener("click", () => {
+          document.getElementById("modal-admin-console").classList.add("hidden");
+          switchActiveIsland(isl.key, true);
+        });
+        const delBtn = row.querySelector("[data-del]");
+        if (delBtn) {
+          delBtn.addEventListener("click", () => {
+            islandsList = islandsList.filter(item => item.key !== isl.key);
+            ensureStateContainers();
+            saveIslandsToStorageAndCloud();
+            rebuildDynamicWorld();
+            renderSetupIslandCards();
+            renderAdminIslandList();
+            updateHUD();
+            showToast(`🗑️ 已移除【${isl.name}】`);
+          });
+        }
+        list.appendChild(row);
+      });
+    }
+
+    /* --- 單一島嶼深度編輯器邏輯 --- */
+    function renderAddQuestionFormFields() {
+      const type = document.getElementById("add-q-type").value;
+      const box = document.getElementById("add-q-dynamic-form");
+      if (type === "mc") {
+        box.innerHTML = `
+          <input id="fq-q" type="text" placeholder="題目內容（例如：下列哪種物體會導電？）" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="fq-o1" type="text" placeholder="選項 A" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold">
+            <input id="fq-o2" type="text" placeholder="選項 B" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold">
+            <input id="fq-o3" type="text" placeholder="選項 C" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-bold">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="fq-ans" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-black">
+              <option value="0">正確答案：選項 A</option>
+              <option value="1">正確答案：選項 B</option>
+              <option value="2">正確答案：選項 C</option>
+            </select>
+            <input id="fq-hint" type="text" placeholder="提示（選填）" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+            <input id="fq-exp" type="text" placeholder="詳解說明（選填）" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+          </div>
+        `;
+      } else if (type === "order") {
+        box.innerHTML = `
+          <input id="fq-q" type="text" placeholder="排序題目（例如：請排列電池串聯點亮燈泡的正確步驟）" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="fq-s1" type="text" placeholder="第 1 步（最先發生）" class="px-3 py-1.5 rounded-xl border border-indigo-300 bg-white font-bold">
+            <input id="fq-s2" type="text" placeholder="第 2 步" class="px-3 py-1.5 rounded-xl border border-indigo-300 bg-white font-bold">
+            <input id="fq-s3" type="text" placeholder="第 3 步（最後發生）" class="px-3 py-1.5 rounded-xl border border-indigo-300 bg-white font-bold">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="fq-hint" type="text" placeholder="提示（選填）" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+            <input id="fq-exp" type="text" placeholder="詳解說明（選填）" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+          </div>
+        `;
+      } else if (type === "group") {
+        box.innerHTML = `
+          <input id="fq-q" type="text" placeholder="分類題目（例如：請將下列物品分成良導體與不良導體）" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-sky-50 p-2 rounded-xl border border-sky-200 space-y-1">
+              <input id="fq-l-name" type="text" placeholder="左箱名稱（如：⚡ 電的良導體）" class="w-full px-2.5 py-1 rounded-lg border border-sky-300 bg-white font-black">
+              <input id="fq-l-items" type="text" placeholder="左箱項目，用逗號分隔（如：迴紋針, 硬幣）" class="w-full px-2.5 py-1 rounded-lg border border-slate-300 bg-white">
+            </div>
+            <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200 space-y-1">
+              <input id="fq-r-name" type="text" placeholder="右箱名稱（如：🧱 電的不良導體）" class="w-full px-2.5 py-1 rounded-lg border border-emerald-300 bg-white font-black">
+              <input id="fq-r-items" type="text" placeholder="右箱項目，用逗號分隔（如：橡皮擦, 塑膠尺）" class="w-full px-2.5 py-1 rounded-lg border border-slate-300 bg-white">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="fq-hint" type="text" placeholder="提示（選填）" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+            <input id="fq-exp" type="text" placeholder="詳解說明（選填）" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+          </div>
+        `;
+      } else if (type === "fill") {
+        box.innerHTML = `
+          <input id="fq-q" type="text" placeholder="填空題目（例如：三孔插座多出來的拱形插孔連接的是什麼線？）" class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white font-bold">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="fq-fill-ans" type="text" placeholder="正確關鍵字（如：地線）" class="px-3 py-1.5 rounded-xl border border-amber-400 bg-white font-black">
+            <input id="fq-hint" type="text" placeholder="提示（選填）" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+            <input id="fq-exp" type="text" placeholder="詳解說明（選填）" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white">
+          </div>
+        `;
+      }
+    }
+
+    document.getElementById("add-q-type").addEventListener("change", renderAddQuestionFormFields);
+    renderAddQuestionFormFields();
+
+    function openIslandEditor(islKey) {
+      const target = getIslandByKey(islKey);
+      if (!target) return;
+      editingIslandDraft = JSON.parse(JSON.stringify(target, (k, v) => (k.startsWith("_") ? undefined : v)));
+
+      document.getElementById("editor-island-header").textContent = `正在編輯：${editingIslandDraft.badge || "🏝️"} ${editingIslandDraft.name}`;
+      const gradeSel = document.getElementById("edit-island-grade");
+      if (!Array.from(gradeSel.options).some(o => o.value === editingIslandDraft.grade)) {
+        const opt = document.createElement("option");
+        opt.value = editingIslandDraft.grade;
+        opt.textContent = editingIslandDraft.grade;
+        gradeSel.appendChild(opt);
+      }
+      gradeSel.value = editingIslandDraft.grade || "自然探險";
+      document.getElementById("edit-island-name").value = editingIslandDraft.name;
+      document.getElementById("edit-island-unit").value = editingIslandDraft.unitTitle;
+
+      const lmSel = document.getElementById("add-q-landmark");
+      lmSel.innerHTML = "";
+      editingIslandDraft.landmarks.forEach(lm => {
+        const opt = document.createElement("option");
+        opt.value = lm.id;
+        opt.textContent = `地標 ${lm.id}：${lm.name}`;
+        lmSel.appendChild(opt);
+      });
+
+      renderEditorQuestionsList();
+      document.getElementById("admin-island-list-view").classList.add("hidden");
+      document.getElementById("admin-island-editor-view").classList.remove("hidden");
+    }
+
+    function renderEditorQuestionsList() {
+      const container = document.getElementById("editor-questions-list");
+      container.innerHTML = "";
+      const typeBadges = {
+        mc: '<span class="bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded font-black">單選</span>',
+        order: '<span class="bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-black">排序</span>',
+        group: '<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-black">分類</span>',
+        fill: '<span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-black">填空</span>'
+      };
+
+      editingIslandDraft.landmarks.forEach(lm => {
+        lm.questions.forEach((q, qIdx) => {
+          const row = document.createElement("div");
+          row.className = "flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs";
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="font-black text-slate-500">[地標 ${lm.id}]</span>
+                ${typeBadges[q.type || "mc"] || typeBadges.mc}
+                <span class="font-bold text-slate-800 truncate">${q.q}</span>
+              </div>
+            </div>
+            ${lm.questions.length > 1 ? `
+              <button type="button" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold shrink-0 cursor-pointer">刪除</button>
+            ` : '<span class="text-[10px] text-slate-400 shrink-0">保底題</span>'}
+          `;
+          const delBtn = row.querySelector("button");
+          if (delBtn) {
+            delBtn.addEventListener("click", () => {
+              lm.questions.splice(qIdx, 1);
+              renderEditorQuestionsList();
+            });
+          }
+          container.appendChild(row);
+        });
+      });
+    }
+
+    document.getElementById("btn-append-question-to-island").addEventListener("click", () => {
+      if (!editingIslandDraft) return;
+      const lmId = parseInt(document.getElementById("add-q-landmark").value, 10);
+      const type = document.getElementById("add-q-type").value;
+      const targetLm = editingIslandDraft.landmarks.find(l => l.id === lmId);
+      if (!targetLm) return;
+
+      const qText = (document.getElementById("fq-q")?.value || "").trim();
+      const hintText = (document.getElementById("fq-hint")?.value || "").trim();
+      const expText = (document.getElementById("fq-exp")?.value || "").trim();
+
+      if (!qText) {
+        showToast("⚠️ 請先輸入題目內容！");
+        return;
+      }
+
+      if (type === "mc") {
+        const o1 = document.getElementById("fq-o1").value.trim();
+        const o2 = document.getElementById("fq-o2").value.trim();
+        const o3 = document.getElementById("fq-o3").value.trim();
+        const ans = parseInt(document.getElementById("fq-ans").value, 10) || 0;
+        if (!o1 || !o2 || !o3) { showToast("⚠️ 請填滿三個選項！"); return; }
+        targetLm.questions.push({ type: "mc", q: qText, options: [o1, o2, o3], ans, hint: hintText, exp: expText });
+      } else if (type === "order") {
+        const s1 = document.getElementById("fq-s1").value.trim();
+        const s2 = document.getElementById("fq-s2").value.trim();
+        const s3 = document.getElementById("fq-s3").value.trim();
+        const steps = [s1, s2, s3].filter(Boolean);
+        if (steps.length < 2) { showToast("⚠️ 排序題至少需要填寫 2 個步驟！"); return; }
+        targetLm.questions.push({ type: "order", q: qText, steps, hint: hintText, exp: expText });
+      } else if (type === "group") {
+        const lName = document.getElementById("fq-l-name").value.trim() || "分類 A";
+        const rName = document.getElementById("fq-r-name").value.trim() || "分類 B";
+        const lItems = document.getElementById("fq-l-items").value.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+        const rItems = document.getElementById("fq-r-items").value.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+        if (lItems.length === 0 || rItems.length === 0) { showToast("⚠️ 左右兩個分類箱都至少要有 1 個項目！"); return; }
+        const items = [
+          ...lItems.map(text => ({ text, group: 0 })),
+          ...rItems.map(text => ({ text, group: 1 }))
+        ];
+        targetLm.questions.push({ type: "group", q: qText, leftLabel: lName, rightLabel: rName, items, hint: hintText, exp: expText });
+      } else if (type === "fill") {
+        const ansRaw = document.getElementById("fq-fill-ans").value.trim();
+        const answers = ansRaw.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+        if (answers.length === 0) { showToast("⚠️ 請輸入正確關鍵字答案！"); return; }
+        targetLm.questions.push({ type: "fill", q: qText, answers, hint: hintText, exp: expText });
+      }
+
+      renderAddQuestionFormFields();
+      renderEditorQuestionsList();
+      showToast(`✅ 已暫存至地標 ${lmId}！別忘了點擊右上角「儲存修改並全班同步」喔！`);
+    });
+
+    document.getElementById("btn-back-island-list").addEventListener("click", () => {
+      document.getElementById("admin-island-editor-view").classList.add("hidden");
+      document.getElementById("admin-island-list-view").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-save-edited-island").addEventListener("click", () => {
+      if (!editingIslandDraft) return;
+      editingIslandDraft.grade = document.getElementById("edit-island-grade").value;
+      editingIslandDraft.name = document.getElementById("edit-island-name").value.trim() || editingIslandDraft.name;
+      editingIslandDraft.unitTitle = document.getElementById("edit-island-unit").value.trim() || editingIslandDraft.unitTitle;
+
+      const idx = islandsList.findIndex(i => i.key === editingIslandDraft.key);
+      if (idx !== -1) {
+        islandsList[idx] = editingIslandDraft;
+        ensureStateContainers();
+        saveIslandsToStorageAndCloud();
+        rebuildDynamicWorld();
+        renderSetupIslandCards();
+        renderAdminIslandList();
+        updateHUD();
+        document.getElementById("admin-island-editor-view").classList.add("hidden");
+        document.getElementById("admin-island-list-view").classList.remove("hidden");
+        showToast(`💾 【${editingIslandDraft.grade}｜${editingIslandDraft.name}】題庫與飛船看板已儲存並同步全班！`);
+      }
+    });
+
+    /* --- 批次貼上解析（支援 MC / ORDER / GROUP / FILL） --- */
+    function parseFlexibleQuestionLine(line) {
+      const parts = line.includes("|") ? line.split("|").map(s => s.trim()) : line.split("\t").map(s => s.trim());
+      if (parts.length < 4) return null;
+      const lmId = Math.min(5, Math.max(1, parseInt(parts[0], 10) || 1));
+      const modeTag = parts[1].toUpperCase();
+
+      if (modeTag === "ORDER" && parts.length >= 4) {
+        const steps = parts[3].split(";;").map(s => s.trim()).filter(Boolean);
+        return { lmId, qObj: { type: "order", q: parts[2], steps, hint: parts[4] || "", exp: parts[5] || "" } };
+      }
+      if (modeTag === "GROUP" && parts.length >= 4) {
+        const sides = parts[3].split(";;");
+        const leftParts = (sides[0] || "分類A:項目1").split(":");
+        const rightParts = (sides[1] || "分類B:項目2").split(":");
+        const lItems = (leftParts[1] || "").split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+        const rItems = (rightParts[1] || "").split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+        const items = [
+          ...lItems.map(text => ({ text, group: 0 })),
+          ...rItems.map(text => ({ text, group: 1 }))
+        ];
+        return {
+          lmId,
+          qObj: { type: "group", q: parts[2], leftLabel: leftParts[0].trim(), rightLabel: rightParts[0].trim(), items, hint: parts[4] || "", exp: parts[5] || "" }
+        };
+      }
+      if (modeTag === "FILL" && parts.length >= 4) {
+        const answers = parts[3].split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+        return { lmId, qObj: { type: "fill", q: parts[2], answers, hint: parts[4] || "", exp: parts[5] || "" } };
+      }
+
+      if (parts.length >= 6) {
+        const ansMap = { "A": 0, "B": 1, "C": 2, "1": 0, "2": 1, "3": 2 };
+        const ansIdx = ansMap[parts[5].toUpperCase()] !== undefined ? ansMap[parts[5].toUpperCase()] : 0;
+        return {
+          lmId,
+          qObj: { type: "mc", q: parts[1], options: [parts[2], parts[3], parts[4]], ans: ansIdx, hint: parts[6] || "", exp: parts[7] || "" }
+        };
+      }
+      return null;
+    }
+
     document.getElementById("btn-fill-new-island-sample").addEventListener("click", () => {
       document.getElementById("new-island-grade").value = "三下自然";
       document.getElementById("new-island-name").value = "磁鐵魔法島";
       document.getElementById("new-island-unit").value = "磁鐵的奧秘";
       document.getElementById("new-island-theme").value = "magnet|🧲";
       document.getElementById("new-island-textarea").value = [
-        "1 | 下列哪一種物品可以被磁鐵吸引？ | 鐵製迴紋針 | 塑膠尺 | 橡皮擦 | A | 磁鐵能吸引含有鐵、鈷、鎳的金屬物品 | 磁鐵主要能吸引鐵製品，塑膠和橡膠無法被吸引。",
-        "2 | 磁鐵的哪一個部位磁力最強？ | 兩端磁極（N極與S極） | 正中央位置 | 每個地方磁力都一樣 | A | 觀察磁鐵吸起最多迴紋針的地方 | 長條形或蹄形磁鐵的兩端磁極磁力最強，中央最弱。",
-        "3 | 把兩塊磁鐵的 N 極和 N 極靠近時，會發生什麼現象？ | 互相排斥推開 | 緊緊吸在一起 | 沒有任何反應 | A | 相同磁極靠近時會發生什麼事？ | 磁鐵具有「同極相斥、異極相吸」的特性。",
-        "4 | 指北針的指針其實也是一塊小磁鐵，靜止時指針的箭頭通常會指向哪個方向？ | 南北方向 | 東西方向 | 隨便亂指 | A | 地球本身就像一塊大磁鐵 | 受地磁影響，指北針靜止時會指向南北方向。",
+        "1 | GROUP | 【分類挑戰】請將下列物品分成「會被磁鐵吸引」與「不會被磁鐵吸引」： | 🧲 會被磁鐵吸引:鐵製迴紋針,鐵釘;;🧱 不會被磁鐵吸引:塑膠尺,橡皮擦 | 磁鐵能吸引含有鐵、鈷、鎳的金屬物品 | 磁鐵主要能吸引鐵製品，塑膠和橡膠無法被吸引。",
+        "2 | FILL | 【密碼解密】磁鐵磁力最強的兩端稱為「磁○」（請輸入 1 個中文字） | 極 | 兩端分為 N 極與 S 極 | 長條形或蹄形磁鐵的兩端磁極磁力最強。",
+        "3 | 兩塊磁鐵的 N 極和 N 極靠近時，會發生什麼現象？ | 互相排斥推開 | 緊緊吸在一起 | 沒有任何反應 | A | 相同磁極靠近時會發生什麼事？ | 磁鐵具有「同極相斥、異極相吸」的特性。",
+        "4 | ORDER | 【步驟排序】請排出使用指北針辨認方向的正確步驟： | 將指北針平放在水平桌面上;;等待指針完全靜止不動;;轉動盤面讓「北」字對準指針箭頭 | 保持水平且遠離鐵製品或磁鐵 | 盤面與指針靜止對齊後，就能正確讀出東南西北方位。",
         "5 | 把磁鐵摔在地上或用火烤，磁鐵的磁力會產生什麼變化？ | 磁力會減弱甚至消失 | 磁力會變得超級強 | 磁鐵會變成木頭 | A | 劇烈撞擊或高溫會破壞磁鐵內部排列 | 磁鐵怕重摔與高溫，平時應妥善收納在鐵片旁保護磁力。"
       ].join("\n");
-      showToast("📝 已填入「三下自然｜磁鐵魔法島」示範資料，按下下方按鈕即可自動造島！");
+      showToast("📝 已填入包含「分類、填空、單選、排序」的示範題庫！");
     });
 
     document.getElementById("btn-create-new-island").addEventListener("click", () => {
@@ -1895,7 +2467,7 @@
         stampName: `${unitTitle}第${idx + 1}章`,
         icon: off.defaultIcon,
         color: off.color,
-        desc: `歡迎來到【${gradeVal}｜${islName}】第 ${idx + 1} 站！解開所有「${unitTitle}」謎題即可收集紀念郵票。`,
+        desc: `歡迎來到【${gradeVal}｜${islName}】第 ${idx + 1} 站！解開所有「${unitTitle}」關卡即可收集紀念郵票。`,
         questions: []
       }));
 
@@ -1903,27 +2475,15 @@
       let validCount = 0;
 
       lines.forEach(line => {
-        const parts = line.includes("|") ? line.split("|").map(s => s.trim()) : line.split("\t").map(s => s.trim());
-        if (parts.length >= 6) {
-          const lmId = Math.min(5, Math.max(1, parseInt(parts[0], 10) || 1));
-          const ansMap = { "A": 0, "B": 1, "C": 2, "1": 0, "2": 1, "3": 2 };
-          const ansIdx = ansMap[parts[5].toUpperCase()] !== undefined ? ansMap[parts[5].toUpperCase()] : 0;
-          const targetLm = landmarks[lmId - 1];
-          if (targetLm) {
-            targetLm.questions.push({
-              q: parts[1],
-              options: [parts[2], parts[3], parts[4]],
-              ans: ansIdx,
-              hint: parts[6] || "仔細思考課堂學過的科學原理喔！",
-              exp: parts[7] || `正確答案是選項 ${["A", "B", "C"][ansIdx]}。`
-            });
-            validCount++;
-          }
+        const parsed = parseFlexibleQuestionLine(line);
+        if (parsed && landmarks[parsed.lmId - 1]) {
+          landmarks[parsed.lmId - 1].questions.push(parsed.qObj);
+          validCount++;
         }
       });
 
       if (validCount === 0) {
-        showToast("❌ 題目格式無法解析，請確認每行皆用 | 分隔至少 6 個欄位！");
+        showToast("❌ 題目格式無法解析，請檢查每行是否使用 | 分隔！");
         return;
       }
 
@@ -1933,7 +2493,7 @@
       });
 
       const newKey = `isl_${Date.now()}`;
-      const newIslandObj = {
+      islandsList.push({
         key: newKey,
         grade: gradeVal,
         name: islName,
@@ -1942,12 +2502,10 @@
         themeKey: themeKey,
         chestName: `${islName}神秘寶箱`,
         landmarks: landmarks
-      };
+      });
 
-      islandsList.push(newIslandObj);
       ensureStateContainers();
       saveIslandsToStorageAndCloud();
-
       rebuildDynamicWorld();
       renderSetupIslandCards();
       renderAdminIslandList();
@@ -1955,57 +2513,8 @@
 
       document.getElementById("modal-admin-console").classList.add("hidden");
       switchActiveIsland(newKey, false);
-      showToast(`🎉 已自動造出【${gradeVal}｜${islName}】與上空飛船看板並同步給全班！`);
+      showToast(`🎉 已自動造出【${gradeVal}｜${islName}】並全班同步！`);
     });
-
-    function renderAdminIslandList() {
-      document.getElementById("admin-island-count").textContent = islandsList.length;
-      const list = document.getElementById("admin-island-list");
-      list.innerHTML = "";
-
-      islandsList.forEach((isl, idx) => {
-        const totalQ = isl.landmarks.reduce((acc, l) => acc + l.questions.length, 0);
-        const row = document.createElement("div");
-        row.className = "flex items-center justify-between p-3 rounded-2xl border-2 border-slate-200 bg-slate-50";
-        row.innerHTML = `
-          <div class="flex items-center gap-3">
-            <span class="text-2xl">${isl.badge || "🏝️"}</span>
-            <div>
-              <div class="font-black text-sm text-slate-800">#${idx + 1} [${isl.grade || "自然"}] ${isl.name} <span class="text-xs font-bold text-sky-700">(${isl.unitTitle})</span></div>
-              <div class="text-[11px] text-slate-500">共 ${isl.landmarks.length} 座地標・${totalQ} 道題目</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" data-goto="${isl.key}" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs cursor-pointer">
-              ⛵ 前往視察
-            </button>
-            ${islandsList.length > 1 ? `
-              <button type="button" data-del="${isl.key}" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
-                🗑️ 刪除
-              </button>
-            ` : ""}
-          </div>
-        `;
-        row.querySelector("[data-goto]").addEventListener("click", () => {
-          document.getElementById("modal-admin-console").classList.add("hidden");
-          switchActiveIsland(isl.key, true);
-        });
-        const delBtn = row.querySelector("[data-del]");
-        if (delBtn) {
-          delBtn.addEventListener("click", () => {
-            islandsList = islandsList.filter(item => item.key !== isl.key);
-            ensureStateContainers();
-            saveIslandsToStorageAndCloud();
-            rebuildDynamicWorld();
-            renderSetupIslandCards();
-            renderAdminIslandList();
-            updateHUD();
-            showToast(`🗑️ 已移除【${isl.name}】`);
-          });
-        }
-        list.appendChild(row);
-      });
-    }
 
     document.getElementById("btn-reset-all-islands").addEventListener("click", () => {
       islandsList = JSON.parse(JSON.stringify(DEFAULT_ISLAND_LIST));
@@ -2015,27 +2524,20 @@
       renderSetupIslandCards();
       renderAdminIslandList();
       updateHUD();
-      showToast("🔄 已重置為預設雙島（三上自然｜奇妙的空氣島 ＋ 廚房裡的秘密島）！");
+      showToast("🔄 已重置為預設雙島（包含單選、排序、分類、填空 4 種互動題型）！");
     });
 
     document.getElementById("btn-clear-leaderboard").addEventListener("click", () => {
       leaderboardData = {};
-      if (isFirebaseConnected && firebaseDb) {
-        firebaseDb.ref("sci3d/players").remove();
-      }
+      if (isFirebaseConnected && firebaseDb) firebaseDb.ref("sci3d/players").remove();
       showToast("🧹 已清空排行榜紀錄！");
     });
 
     document.getElementById("btn-save-firebase-config").addEventListener("click", () => {
       const raw = document.getElementById("firebase-config-input").value.trim();
       const newPass = document.getElementById("admin-new-pass-input").value.trim();
-      if (newPass) {
-        localStorage.setItem(LS_ADMIN_PASS_KEY, newPass);
-      }
-      if (!raw) {
-        showToast("✅ 已更新管理密碼！（若要雲端同步請貼上 Firebase Config）");
-        return;
-      }
+      if (newPass) localStorage.setItem(LS_ADMIN_PASS_KEY, newPass);
+      if (!raw) { showToast("✅ 已更新管理密碼！"); return; }
 
       try {
         let jsonStr = raw;
@@ -2047,15 +2549,11 @@
             .replace(/'/g, '"');
         }
         const parsed = JSON.parse(jsonStr);
-        if (!parsed.databaseURL) {
-          showToast("⚠️ Firebase Config 中缺少 databaseURL，請確認已建立 Realtime Database！");
-          return;
-        }
         localStorage.setItem(LS_FB_CFG_KEY, JSON.stringify(parsed));
         initFirebaseRealtime(parsed);
         showToast("☁️ Firebase 設定已儲存並啟動雲端多人即時連線！");
       } catch (err) {
-        showToast("❌ Firebase Config 格式解析失敗，請貼上完整的 { ... } 物件！");
+        showToast("❌ Firebase Config 格式解析失敗！");
       }
     });
 
@@ -2085,7 +2583,7 @@
     });
 
     /* =================================================================== */
-    /* 11. 首頁角色選擇與 3D 動畫主迴圈                                     */
+    /* 首頁角色選擇與 3D 動畫主迴圈                                           */
     /* =================================================================== */
     renderSetupIslandCards();
 
@@ -2165,7 +2663,6 @@
         c.position.x += Math.sin(t * 0.25 + idx) * 0.004;
       });
 
-      // 空中飛船與看板上下微幅漂浮 + 緩慢巡航
       blimps.forEach((b, idx) => {
         b.group.position.y = b.baseY + Math.sin(t * 1.6 + idx * 1.3) * 0.35;
         b.group.position.x = b.baseX + Math.sin(t * 0.45 + idx) * 0.65;
