@@ -1206,7 +1206,7 @@
           group.add(halo);
         });
 
-        // 還原原本空中飛船＋尾翼＋吊艙＋下方懸掛看板（招牌距離拉大一倍至 y = -8.3）
+        // 還原原本空中飛船＋尾翼＋吊艙＋下方懸掛看板（招牌距離拉大一倍至 y = ）
         const blimpGroup = new THREE.Group();
         blimpGroup.position.set(0, 18.2, -1.5);
         blimpGroup.userData = { isBlimp: true, baseY: 18.2, phase: islIdx * 1.4 };
@@ -1258,7 +1258,7 @@
         const signMat = new THREE.SpriteMaterial({ map: signTex, transparent: true, depthWrite: false });
         const signSprite = new THREE.Sprite(signMat);
         signSprite.scale.set(9.2, 3.25, 1);
-        signSprite.position.set(0, -10.3, 0.4);
+        signSprite.position.set(0, -9.3, 0.4);
         signSprite.renderOrder = 10;
         signSprite.userData = { action: "switch_island", islandIdx: islIdx };
         blimpGroup.add(signSprite);
