@@ -148,4 +148,2055 @@
 
       <!-- 右上角工具列 -->
       <div class="flex flex-wrap items-center gap-2">
-        <button id="btn-open-
+        <button id="btn-open-leaderboard" type="button" class="btn-3d glass-panel px-3.5 py-2.5 rounded-2xl border-2 border-amber-400 text-amber-800 font-black text-xs sm:text-sm shadow-lg cursor-pointer flex items-center gap-1.5">
+          <span>🏆 即時排行榜</span>
+        </button>
+        <button id="btn-open-stampbook" type="button" class="btn-3d glass-panel px-3.5 py-2.5 rounded-2xl border-2 border-rose-400 text-rose-700 font-black text-xs sm:text-sm shadow-lg cursor-pointer flex items-center gap-1.5">
+          <span>📮 探險郵票冊</span>
+        </button>
+        <button id="btn-open-cert-hud" type="button" class="hidden btn-3d px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-black text-xs sm:text-sm shadow-lg border-2 border-white cursor-pointer animate-pulse">
+          🎖️ 領取本島證書
+        </button>
+        <button id="btn-reset-camera" type="button" title="重置 3D 視角" class="btn-3d glass-panel px-3 py-2.5 rounded-2xl border-2 border-slate-300 text-slate-700 font-bold text-xs sm:text-sm shadow-lg cursor-pointer">
+          🎥 重置視角
+        </button>
+        <button id="btn-hud-admin" type="button" class="btn-3d bg-slate-800 hover:bg-slate-700 text-white px-3 py-2.5 rounded-2xl font-bold text-xs sm:text-sm shadow-lg cursor-pointer">
+          🔐 管理後台
+        </button>
+        <button id="btn-back-setup" type="button" class="btn-3d glass-panel px-3 py-2.5 rounded-2xl border-2 border-slate-300 text-slate-600 font-bold text-xs sm:text-sm shadow-lg cursor-pointer">
+          👤 換角色
+        </button>
+      </div>
+    </div>
+
+    <!-- 中央浮動地標互動提示 -->
+    <div id="landmark-banner" class="hidden self-center glass-panel rounded-2xl shadow-2xl border-2 border-amber-400 px-5 py-3.5 max-w-md w-full pointer-events-auto animate-pop text-center">
+      <div class="flex items-center justify-center gap-2 mb-1">
+        <span id="banner-icon" class="text-2xl">🎈</span>
+        <h3 id="banner-title" class="text-lg font-black text-slate-800">第 1 站：氣泡尋蹤港</h3>
+      </div>
+      <p id="banner-desc" class="text-xs text-slate-600 mb-3">點擊下方按鈕開始挑戰本關科學謎題，贏得專屬紀念郵票！</p>
+      <div class="flex gap-2 justify-center">
+        <button id="btn-close-banner" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs cursor-pointer">
+          稍後再說
+        </button>
+        <button id="btn-enter-landmark" type="button" class="btn-3d px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-sm shadow cursor-pointer">
+          🚀 進入關卡挑戰
+        </button>
+      </div>
+    </div>
+
+    <!-- 底部操作指引與地標快捷列 -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-2 pointer-events-auto">
+      <div class="glass-panel rounded-2xl px-4 py-2 border-2 border-sky-300 shadow-md text-xs font-bold text-sky-900 text-center sm:text-left">
+        🖱️ <strong>操作提示：</strong>拖曳旋轉海面、滾輪縮放，<strong>點擊 3D 地標建築、寶箱，或點擊空中飛船看板</strong>即可航行探索！
+      </div>
+      <div id="quick-landmark-pills" class="flex flex-wrap justify-center gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 彈窗 1：闖關答題介面 (Quiz Modal)                                      -->
+  <!-- ===================================================================== -->
+  <div id="modal-quiz" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-amber-400 overflow-hidden flex flex-col max-h-[92vh] animate-pop">
+      <div class="bg-gradient-to-r from-sky-600 to-indigo-600 text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <span id="quiz-landmark-tag" class="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">奇妙的空氣島・地標 1 / 5</span>
+          <h2 id="quiz-title" class="text-lg sm:text-xl font-black mt-0.5">氣泡尋蹤港</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-use-hint" type="button" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-black text-xs shadow cursor-pointer flex items-center gap-1">
+            <span>💡 提示</span>
+            <span id="hint-count-badge" class="bg-slate-900 text-white px-1.5 rounded-full text-[11px]">2</span>
+          </button>
+          <span id="quiz-q-counter" class="text-xs font-black bg-black/25 px-2.5 py-1.5 rounded-xl">1 / 2</span>
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto flex-1">
+        <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-4 flex items-start gap-3">
+          <span id="quiz-icon" class="text-3xl sm:text-4xl bg-white p-2 rounded-xl border border-amber-200 shrink-0">🎈</span>
+          <p id="quiz-question" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed">題目載入中...</p>
+        </div>
+
+        <div id="quiz-hint-box" class="hidden mb-4 bg-amber-100/90 border-2 border-amber-400 rounded-2xl p-3.5 text-xs sm:text-sm text-amber-950 font-bold flex items-start gap-2">
+          <span class="text-lg">💡</span>
+          <div>
+            <span class="text-amber-700 font-black">探險錦囊提示：</span>
+            <span id="quiz-hint-text">提示內容...</span>
+          </div>
+        </div>
+
+        <div id="quiz-options" class="flex flex-col gap-2.5"></div>
+
+        <div id="quiz-explanation-box" class="hidden mt-4 rounded-2xl p-4 border-2">
+          <div id="quiz-result-heading" class="font-black text-base sm:text-lg mb-1">✅ 答對了！</div>
+          <p id="quiz-explanation-text" class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-4">詳解內容...</p>
+          <button id="btn-quiz-next" type="button" class="btn-3d w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-base shadow-[0_4px_0_#065f46] cursor-pointer">
+            繼續下一題 ➔
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-5 py-2.5 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
+        <span>答對所有題目即可蓋上本區紀念郵票！</span>
+        <button id="btn-close-quiz" type="button" class="font-bold text-slate-500 hover:text-rose-600 cursor-pointer">✖ 離開地標</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 彈窗 2：多島郵票收集冊 (Stamp Book Modal)                             -->
+  <!-- ===================================================================== -->
+  <div id="modal-stamps" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-rose-400 p-5 sm:p-6 text-center max-h-[90vh] flex flex-col animate-pop">
+      <div class="inline-flex items-center gap-1.5 bg-rose-100 text-rose-700 px-3 py-1 rounded-full text-xs font-black mx-auto mb-2">
+        <span>📮 科學島群探險家集章護照</span>
+      </div>
+      <h2 class="text-2xl font-black text-slate-800 mb-1">冒險島群紀念郵票冊</h2>
+      <p class="text-xs text-slate-500 mb-3">集滿任一島嶼全部 5 枚郵票，即可解鎖該單元「小小科學探險家通關證書」！</p>
+
+      <!-- 動態郵票冊分頁切換 -->
+      <div class="flex flex-wrap justify-center gap-2 mb-4" id="stamp-book-tabs"></div>
+
+      <div id="stamp-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5 overflow-y-auto flex-1 p-1"></div>
+
+      <div class="flex gap-3">
+        <button id="btn-close-stamps" type="button" class="flex-1 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm cursor-pointer">
+          返回 3D 島嶼
+        </button>
+        <button id="btn-stamps-to-cert" type="button" class="hidden flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-sm shadow cursor-pointer">
+          🏆 查看本島通關證書
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 彈窗 3：全班即時排行榜 (Live Class Leaderboard Modal)                  -->
+  <!-- ===================================================================== -->
+  <div id="modal-leaderboard" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border-4 border-amber-400 p-5 sm:p-6 max-h-[88vh] flex flex-col animate-pop">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200">
+        <div>
+          <span class="text-xs font-black text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">🔥 全班即時冒險戰況</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">探險家榮譽排行榜</h2>
+        </div>
+        <button id="btn-close-leaderboard" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✖</button>
+      </div>
+
+      <div id="leaderboard-notice" class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 mb-3 text-xs text-sky-800 font-bold">
+        📡 已連線 Firebase 雲端資料庫時，全班同學的星星數與集章進度將即時更新於此！
+      </div>
+
+      <div id="leaderboard-list" class="flex flex-col gap-2 overflow-y-auto flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 彈窗 4：通關榮譽證書 (Completion Certificate Modal)                    -->
+  <!-- ===================================================================== -->
+  <div id="modal-certificate" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-gradient-to-b from-amber-50 via-white to-amber-50 rounded-3xl shadow-2xl border-8 border-double border-amber-500 p-6 sm:p-8 text-center animate-pop">
+      <div class="text-5xl mb-2 animate-float">🏆</div>
+      <div class="text-[11px] font-black tracking-widest text-amber-600 uppercase">3D ADVENTURE ISLAND CERTIFICATE</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mt-1 mb-4">3D 冒險島・單元通關證書</h2>
+
+      <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4">
+        茲證明 <span id="cert-student-info" class="text-lg font-black text-sky-700 underline decoration-wavy px-1">301班 12號 林小宇</span><br>
+        以 <span id="cert-role-name" class="font-black text-amber-700">「自然觀察家」</span> 身分完成<br>
+        <strong id="cert-unit-title" class="text-slate-900">「奇妙的空氣」</strong> 全島 5 大地標探險任務！
+      </p>
+
+      <div class="bg-white border-2 border-amber-300 rounded-2xl p-4 mb-5 flex justify-around items-center">
+        <div>
+          <div class="text-xs font-bold text-slate-400">本島郵票</div>
+          <div id="cert-stamps-val" class="text-2xl font-black text-rose-600">5 / 5 枚</div>
+        </div>
+        <div class="h-10 w-px bg-slate-200"></div>
+        <div>
+          <div class="text-xs font-bold text-slate-400">累計星星</div>
+          <div id="cert-stars-val" class="text-2xl font-black text-amber-500">⭐ 20 顆</div>
+        </div>
+        <div class="h-10 w-px bg-slate-200"></div>
+        <div>
+          <div class="text-xs font-bold text-slate-400">完成日期</div>
+          <div id="cert-date-val" class="text-sm font-black text-slate-700 mt-1">2026/12/10</div>
+        </div>
+      </div>
+
+      <button id="btn-close-cert" type="button" class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-base shadow-[0_4px_0_#b45309] cursor-pointer">
+        ✨ 太棒了！繼續探索其他 3D 島嶼
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 彈窗 5：教師管理帳號登入驗證 (Admin Login Modal)                       -->
+  <!-- ===================================================================== -->
+  <div id="modal-admin-login" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border-4 border-slate-800 p-6 animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <span class="bg-slate-800 text-white px-3 py-1 rounded-full text-xs font-black">🔐 教師管理權限驗證</span>
+        <button id="btn-close-admin-login" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✖</button>
+      </div>
+      <h2 class="text-xl font-black text-slate-800 mb-1">登入教師管理後台</h2>
+      <p class="text-xs text-slate-500 mb-4">登入後可設定 Firebase 雲端連線、一鍵自動生成新 3D 島嶼（含空中飛船年級標示）、編輯題庫或重置排行榜。</p>
+
+      <div class="space-y-3 mb-4">
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1">管理帳號</label>
+          <input id="admin-account-input" type="text" value="teacher" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none font-bold text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1">管理密碼（目前綁定密碼已設定，可在後台修改）</label>
+          <input id="admin-password-input" type="password" placeholder="請輸入教師管理密碼" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none font-bold text-sm">
+        </div>
+      </div>
+
+      <button id="btn-submit-admin-login" type="button" class="btn-3d w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-sm shadow cursor-pointer">
+        🔓 登入管理控制台
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 彈窗 6：教師管理控制台（自動新增島嶼 ＋ Firebase 雲端設定）            -->
+  <!-- ===================================================================== -->
+  <div id="modal-admin-console" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white w-full max-w-3xl rounded-3xl shadow-2xl border-4 border-slate-800 p-5 sm:p-7 flex flex-col max-h-[94vh] animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-200">
+        <div>
+          <span class="text-xs font-black text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">⚡ 教師管理控制台 (Firebase 即時同步版)</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-800 mt-1">自動新增 3D 島嶼 ＆ 雲端教室管理</h2>
+        </div>
+        <button id="btn-close-admin-console" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-black text-slate-600 cursor-pointer">✖</button>
+      </div>
+
+      <!-- 管理後台分頁切換 -->
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button id="admin-tab-create" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white shadow cursor-pointer">
+          ➕ 一鍵自動新增島嶼
+        </button>
+        <button id="admin-tab-manage" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+          🏝️ 現有島嶼管理 (<span id="admin-island-count">2</span>)
+        </button>
+        <button id="admin-tab-firebase" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+          ☁️ Firebase 雲端多人連線設定
+        </button>
+      </div>
+
+      <!-- 分頁 1：一鍵自動新增島嶼精靈 -->
+      <div id="admin-panel-create" class="overflow-y-auto flex-1 pr-1">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 mb-3 text-xs text-emerald-900 leading-relaxed">
+          <strong>✨ 自動化造島引擎：</strong>填寫年級、島嶼名稱與題庫後，系統會自動生成海面新島嶼與<strong>上空巡航飛船看板（顯示年級與島名）</strong>，並透過 Firebase 一秒同步給全班！
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">適用年級（顯示於飛船看板）</label>
+            <select id="new-island-grade" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-bold text-sm bg-white">
+              <option value="三上自然">三上自然</option>
+              <option value="三下自然">三下自然</option>
+              <option value="四上自然" selected>四上自然</option>
+              <option value="四下自然">四下自然</option>
+              <option value="五上自然">五上自然</option>
+              <option value="五下自然">五下自然</option>
+              <option value="六上自然">六上自然</option>
+              <option value="六下自然">六下自然</option>
+              <option value="跨年級挑戰">跨年級挑戰</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">新島嶼名稱</label>
+            <input id="new-island-name" type="text" placeholder="例如：電路能量島" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-bold text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">課本單元名稱</label>
+            <input id="new-island-unit" type="text" placeholder="例如：好玩的電路" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-bold text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">代表圖示 ＆ 生態色系</label>
+            <select id="new-island-theme" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-bold text-sm bg-white">
+              <option value="magnet|🧲">🧲 紫晶磁力島（紫藍）</option>
+              <option value="plant|🌿">🌿 翠綠植物島（森林綠）</option>
+              <option value="water|💧">💧 珊瑚海洋島（碧海藍）</option>
+              <option value="weather|☀️">☀️ 陽光氣象島（暖陽橘）</option>
+              <option value="volcano|🌋">🌋 熔岩地質島（赤紅岩）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 mb-2 text-xs text-slate-600">
+          <strong>📌 題庫貼上格式（每行一題，用 <code class="bg-slate-200 px-1 rounded">|</code> 或 Excel 複製貼上）：</strong><br>
+          <code class="text-sky-800 font-bold">地標編號(1~5) | 題目內容 | 選項A | 選項B | 選項C | 正確答案(A/B/C) | 提示 | 詳解</code>
+        </div>
+
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-xs font-black text-slate-700">新島嶼題目清單：</label>
+          <button id="btn-fill-new-island-sample" type="button" class="text-xs font-bold text-emerald-700 hover:underline cursor-pointer">
+            📝 一鍵填入「磁鐵的奧秘」完整 5 地標示範題庫
+          </button>
+        </div>
+
+        <textarea id="new-island-textarea" rows="7" class="w-full p-3 rounded-xl border-2 border-slate-300 focus:border-emerald-500 focus:outline-none font-mono text-xs text-slate-800 leading-relaxed" placeholder="請貼上題庫內容..."></textarea>
+
+        <div class="mt-4 flex justify-end">
+          <button id="btn-create-new-island" type="button" class="btn-3d px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-sm shadow-lg cursor-pointer">
+            🏝️ 立即自動生成 3D 新島嶼並全班同步！
+          </button>
+        </div>
+      </div>
+
+      <!-- 分頁 2：現有島嶼列表與管理 -->
+      <div id="admin-panel-manage" class="hidden overflow-y-auto flex-1 pr-1">
+        <p class="text-xs text-slate-500 mb-3">管理目前海域上的所有 3D 島嶼，可一鍵刪除自訂島嶼或恢復預設雙島。</p>
+        <div id="admin-island-list" class="space-y-2.5 mb-4"></div>
+        <div class="flex flex-wrap gap-2 pt-3 border-t border-slate-200">
+          <button id="btn-reset-all-islands" type="button" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs cursor-pointer">
+            🔄 重置為預設雙島（奇妙的空氣 ＋ 廚房裡的秘密）
+          </button>
+          <button id="btn-clear-leaderboard" type="button" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
+            🧹 清空雲端排行榜分數
+          </button>
+        </div>
+      </div>
+
+      <!-- 分頁 3：Firebase 雲端多人連線設定與教學 -->
+      <div id="admin-panel-firebase" class="hidden overflow-y-auto flex-1 pr-1 space-y-3">
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-xs text-amber-950 leading-relaxed">
+          <div class="font-black text-sm text-amber-900 mb-1">🚀 如何開啟「100 人同時在線 ＋ 跨裝置秒級同步」？</div>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li>前往 <a href="https://console.firebase.google.com/" target="_blank" class="underline font-black text-sky-700">Firebase 控制台</a> 免費建立專案，點擊左側「建構 ➔ <strong>Realtime Database</strong> ➔ 建立資料庫（選擇「測試模式」啟動）」。</li>
+            <li>點擊專案設定（齒輪圖示）➔ 新增「網頁應用程式 (<code>&lt;/&gt;</code>)」，複製 <code class="bg-white px-1 rounded">firebaseConfig</code> 物件貼到下方框框。</li>
+            <li>按下「儲存並連線」，全班學生開啟同一個網址時就會自動連線！您也可匯出「已內建此設定的專屬 HTML 檔」更新到 GitHub，學生免設定直接連線！</li>
+          </ol>
+        </div>
+
+        <div>
+          <label class="block text-xs font-black text-slate-700 mb-1">貼上 Firebase Config（JSON 或 JS 物件格式皆可）：</label>
+          <textarea id="firebase-config-input" rows="6" class="w-full p-3 rounded-xl border-2 border-slate-300 focus:border-sky-500 focus:outline-none font-mono text-xs text-slate-800" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-project.firebaseapp.com",
+  "databaseURL": "https://your-project-default-rtdb.firebaseio.com",
+  "projectId": "your-project",
+  "storageBucket": "your-project.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1">變更教師管理密碼</label>
+            <input id="admin-new-pass-input" type="text" value="0988611662" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 font-bold text-sm">
+          </div>
+          <div class="flex items-end gap-2">
+            <button id="btn-save-firebase-config" type="button" class="btn-3d flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs sm:text-sm shadow cursor-pointer">
+              ☁️ 儲存設定並立即連線
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-slate-500">想把目前的「雲端設定＋所有新島嶼」打包給全班？</span>
+          <button id="btn-export-configured-html" type="button" class="btn-3d px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-black text-xs shadow cursor-pointer">
+            💾 下載已綁定雲端的完整 HTML 檔
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 浮動 Toast 提示 -->
+  <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white px-5 py-2.5 rounded-full shadow-2xl border-2 border-amber-400 font-bold text-xs sm:text-sm whitespace-nowrap"></div>
+
+  <!-- ===================================================================== -->
+  <!-- JavaScript：Three.js 動態多島嶼引擎 + 空中飛船看板 + Firebase 同步     -->
+  <!-- ===================================================================== -->
+  <script id="app-main-script">
+    /* =================================================================== */
+    /* 1. 內建 Firebase 設定（已綁定您的雲端專案與教師管理密碼）              */
+    /* =================================================================== */
+    const EMBEDDED_FIREBASE_CONFIG = {"apiKey":"AIzaSyAxdTQjg_apsNg-fP7cKPx1P3c-yEcZU7s","authDomain":"science-island-3d-a8062.firebaseapp.com","databaseURL":"https://science-island-3d-a8062-default-rtdb.firebaseio.com","projectId":"science-island-3d-a8062","storageBucket":"science-island-3d-a8062.firebasestorage.app","messagingSenderId":"95283832357","appId":"1:95283832357:web:7e88ff7139f1790cc2c1cc","measurementId":"G-7HZKN712HR"}; // __EMBEDDED_FIREBASE_MARKER__
+    const EMBEDDED_ADMIN_PASS = "0988611662"; // __EMBEDDED_ADMIN_PASS_MARKER__
+
+    /* =================================================================== */
+    /* 2. 島嶼主題調色盤（供自動生成第 3、4、5... 座島嶼輪替使用）            */
+    /* =================================================================== */
+    const ISLAND_THEMES = {
+      air:     { beach: 0xfef3c7, grass: 0x38bdf8, hill: 0x0284c7, tree1: 0x0284c7, tree2: 0x38bdf8, chestBox: 0x0369a1, chestLid: 0x38bdf8, blimpHex: "#0284c7", blimpNum: 0x0284c7 },
+      kitchen: { beach: 0xfde68a, grass: 0x4ade80, hill: 0x22c55e, tree1: 0x15803d, tree2: 0x16a34a, chestBox: 0xb45309, chestLid: 0xf59e0b, blimpHex: "#16a34a", blimpNum: 0x16a34a },
+      magnet:  { beach: 0xe0e7ff, grass: 0x818cf8, hill: 0x4f46e5, tree1: 0x4338ca, tree2: 0x6366f1, chestBox: 0x3730a3, chestLid: 0xa5b4fc, blimpHex: "#4f46e5", blimpNum: 0x4f46e5 },
+      plant:   { beach: 0xfef08a, grass: 0x34d399, hill: 0x059669, tree1: 0x065f46, tree2: 0x10b981, chestBox: 0x064e3b, chestLid: 0x6ee7b7, blimpHex: "#059669", blimpNum: 0x059669 },
+      water:   { beach: 0xcffafe, grass: 0x22d3ee, hill: 0x0891b2, tree1: 0x0e7490, tree2: 0x06b6d4, chestBox: 0x155e75, chestLid: 0x67e8f9, blimpHex: "#0891b2", blimpNum: 0x0891b2 },
+      weather: { beach: 0xffedd5, grass: 0xfb923c, hill: 0xea580c, tree1: 0xc2410c, tree2: 0xf97316, chestBox: 0x9a3412, chestLid: 0xfdba74, blimpHex: "#ea580c", blimpNum: 0xea580c },
+      volcano: { beach: 0xfee2e2, grass: 0xf87171, hill: 0xdc2626, tree1: 0x991b1b, tree2: 0xef4444, chestBox: 0x7f1d1d, chestLid: 0xfca5a5, blimpHex: "#dc2626", blimpNum: 0xdc2626 }
+    };
+
+    const LANDMARK_OFFSETS = [
+      { dx: -5.4, dz: 3.4,  color: 0x0ea5e9, defaultIcon: "🔭", defaultStamp: "探索先鋒章" },
+      { dx: -4.2, dz: -4.4, color: 0x2563eb, defaultIcon: "🧪", defaultStamp: "實驗觀察章" },
+      { dx: 0,    dz: -5.8, color: 0x10b981, defaultIcon: "🧭", defaultStamp: "原理發現章" },
+      { dx: 4.8,  dz: -3.8, color: 0xf59e0b, defaultIcon: "⚡", defaultStamp: "應用挑戰章" },
+      { dx: 5.2,  dz: 3.6,  color: 0x059669, defaultIcon: "🏆", defaultStamp: "大師守護章" }
+    ];
+
+    function computeIslandCenter(index) {
+      if (index === 0) return { x: 0, z: 0 };
+      if (index === 1) return { x: 28, z: -18 };
+      const angle = (index - 1) * 1.15;
+      const radius = 32 + Math.floor((index - 1) / 3) * 26;
+      return {
+        x: Math.round(Math.cos(angle) * radius),
+        z: Math.round(Math.sin(angle) * radius)
+      };
+    }
+
+    /* =================================================================== */
+    /* 3. 預設雙單元課本題庫（含 grade 年級標示）                           */
+    /* =================================================================== */
+    const DEFAULT_ISLAND_LIST = [
+      {
+        key: "air",
+        grade: "三上自然",
+        name: "奇妙的空氣島",
+        unitTitle: "奇妙的空氣",
+        badge: "🌬️",
+        themeKey: "air",
+        chestName: "雲端風之寶箱",
+        landmarks: [
+          {
+            id: 1, name: "氣泡尋蹤港", stampName: "無所不在章", icon: "🫧", color: 0x0ea5e9,
+            desc: "海岸邊的氣泡尋蹤港，用塑膠袋、海綿與粉筆找出看不見卻無所不在的空氣！",
+            questions: [
+              {
+                q: "空氣看不見也摸不著，下列哪一種實驗方法可以證明「塑膠袋裡裝滿了空氣」？",
+                options: ["把裝空氣的塑膠袋壓入水中，稍微鬆開袋口會看到氣泡冒出", "把塑膠袋放在桌子上看它會不會變色", "用放大鏡仔細看塑膠袋裡面"],
+                ans: 0, hint: "想想看課本第 77 頁，把捏緊的空氣塑膠袋放進水裡鬆開袋口會發生什麼事？",
+                exp: "空氣無色無味看不見，但把裝空氣的塑膠袋放進水中擠壓並鬆開袋口，空氣跑出來就會形成一串串「氣泡」往上冒！"
+              },
+              {
+                q: "把乾海綿或粉筆放進水裡擠壓或浸泡時，會看到許多小氣泡冒出來，這代表什麼？",
+                options: ["海綿和粉筆裡面的細小空隙也充滿了空氣", "海綿和粉筆遇水融化了", "水自己變熱煮沸了"],
+                ans: 0, hint: "空氣是無所不在的，會鑽進物品微小的縫隙中喔！",
+                exp: "空氣無所不在，海綿和粉筆內部有許多細小孔隙，裡面原本都充滿了空氣，放進水中時空氣被水擠出來就變成氣泡。"
+              }
+            ]
+          },
+          {
+            id: 2, name: "乾紙團潛水鐘", stampName: "占有空間章", icon: "🥤", color: 0x2563eb,
+            desc: "深藍海灣的潛水鐘基地，考驗為什麼杯子垂直壓入水底，杯底的紙團卻不會溼！",
+            questions: [
+              {
+                q: "將紙團塞緊在透明杯子底部，把杯子「倒過來垂直壓入水箱底部」再垂直拿出來，杯子裡的紙團會怎麼樣？",
+                options: ["紙團依然是乾的，沒有溼掉", "紙團全部溼透變成一團爛泥", "紙團會自己浮出水面"],
+                ans: 0, hint: "杯子裡原本裝滿了空氣，如果空氣沒有地方跑出去，水進得去嗎？",
+                exp: "因為「空氣占有空間」，杯子垂直倒壓入水中時，杯內的空氣把水擋在外面，所以杯底的紙團完全不會溼！"
+              },
+              {
+                q: "生活中許多物品利用了空氣「占有空間、沒有固定形狀」的特性，下列哪一項做法是為了「排出空氣以節省空間」？",
+                options: ["用真空壓縮袋把厚棉被裡的空氣抽掉再收納", "在洋芋片餅乾包裝袋裡充入滿滿的空氣", "幫扁掉的籃球和游泳圈打氣"],
+                ans: 0, hint: "看看課本第 83 頁右下方，怎麼把蓬鬆的冬衣或棉被變扁平好收納？",
+                exp: "棉被和衣物纖維間充滿空氣而蓬鬆，將袋子裡的空氣排出（抽掉）就能大幅縮小體積、節省收納空間。"
+              }
+            ]
+          },
+          {
+            id: 3, name: "風車旋風嶺", stampName: "空氣流動章", icon: "🎐", color: 0x10b981,
+            desc: "迎風招展的風車旋風嶺，觀察注射筒推氣與旗子飄揚，認識風的形成與強弱！",
+            questions: [
+              {
+                q: "在注射筒前端黏一張小紙條，將活塞拉到 20 毫升再往前用力推，紙條會飄動起來。這證明了「風」是怎麼形成的？",
+                options: ["空氣流動所形成的現象", "空氣變冷結冰所形成的", "紙條自己長出翅膀飛起來"],
+                ans: 0, hint: "推動活塞把筒內的空氣擠出來，空氣動起來就變成什麼了？",
+                exp: "「風是空氣流動所形成的現象」。推動注射筒活塞使空氣快速從筒口流出，就能吹動紙條！"
+              },
+              {
+                q: "在操場觀察升旗台上的旗子與手上的風車，怎樣可以看出當時的「風比較強」？",
+                options: ["旗子飄揚得越高、風車轉動得越快", "旗子垂下來完全不動", "風車慢慢轉一圈就停下來"],
+                ans: 0, hint: "空氣流動得越快，風就越強，吹動旗子和風車的力量也越大喔！",
+                exp: "空氣流動得越快、風就越強，因此旗子或頭髮被吹得飄揚越高、風車轉動得越快，都代表風越強！"
+              }
+            ]
+          },
+          {
+            id: 4, name: "空氣砲發射台", stampName: "壓縮動力章", icon: "🚀", color: 0xf59e0b,
+            desc: "高聳的空氣砲發射台，測試注射筒活塞抵住橡皮擦往下壓，探索空氣被壓縮的彈力！",
+            questions: [
+              {
+                q: "把裝有 20 毫升空氣的注射筒筒口緊緊抵住橡皮擦，用力往下壓活塞再放開手，會觀察到什麼現象？",
+                options: ["活塞可以往下壓（體積變小），放開手後活塞會自動彈回原位", "活塞像石頭一樣完全壓不下去", "活塞壓下去後就永遠卡在最底部不會動"],
+                ans: 0, hint: "課本第 88 頁與 97 頁的學習筆記圖示：空氣可以被「壓○」，放開後會復原！",
+                exp: "空氣占有空間且「可以被壓縮」，被壓縮的空氣具有彈力，因此放開手後活塞會被空氣推回原本 20 毫升的位置！"
+              },
+              {
+                q: "用注射筒前端塞住胡蘿蔔片製成「簡易空氣發射器」，往前推活塞能把胡蘿蔔片發射出去，這是應用空氣的哪些特性？",
+                options: ["空氣可以被壓縮、傳送力量並快速流動推動有重量的物體", "空氣有香味可以吸引胡蘿蔔", "空氣會讓胡蘿蔔變重掉下來"],
+                ans: 0, hint: "課本第 89 頁：被壓縮的空氣能傳送力量、快速流動，使物體移動！",
+                exp: "推動活塞壓縮筒內空氣，累積的力量推開胡蘿蔔片並讓空氣快速流動，就能將胡蘿蔔片發射出去（注意遊戲時絕不可以對人發射喔！）。"
+              }
+            ]
+          },
+          {
+            id: 5, name: "清新綠能燈塔", stampName: "空氣守護章", icon: "🌱", color: 0x059669,
+            desc: "守護全島藍天的清新綠能燈塔，認識空氣品質指標（AQI）與保護乾淨空氣的行動！",
+            questions: [
+              {
+                q: "當學校升起代表空氣品質達到「非常不良」或「危害」等級的空氣品質旗幟時，我們應該採取哪種防護措施？",
+                options: ["暫停或停止戶外活動，待在室內緊閉門窗，外出須配戴口罩", "趕快跑到操場進行劇烈跑步比賽", "把教室所有窗戶打開吹大風"],
+                ans: 0, hint: "回想課本第 93 頁知識庫表格，空氣很髒時要保護呼吸道並減少在戶外呼吸髒空氣！",
+                exp: "根據環境部空氣品質指標（AQI），空氣品質達「非常不良」或「危害」時，應暫停戶外活動、緊閉門窗，外出時務必配戴口罩保護健康。"
+              },
+              {
+                q: "下列哪一項日常行動可以減少空氣汙染、幫助維護空氣清新乾淨？",
+                options: ["多搭乘大眾運輸工具或騎腳踏車，並多種樹愛護森林", "在空地露天燃燒稻草和塑膠垃圾", "大量砍伐山坡地的樹木"],
+                ans: 0, hint: "綠色交通、多種樹與風力發電都能減少廢氣與塵土飛揚喔！",
+                exp: "搭乘大眾運輸工具、騎腳踏車、使用風力等低汙染發電以及多種樹，都能有效減少廢氣排放與空氣汙染。"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        key: "kitchen",
+        grade: "三上自然",
+        name: "廚房裡的秘密島",
+        unitTitle: "廚房裡的秘密",
+        badge: "🧪",
+        themeKey: "kitchen",
+        chestName: "山頂黃金寶箱",
+        landmarks: [
+          {
+            id: 1, name: "調料罐燈塔", stampName: "五官觀察章", icon: "🧂", color: 0xf59e0b,
+            desc: "聳立在西南沙灘的調料罐燈塔，考驗你如何用五官安全分辨白色粉末！",
+            questions: [
+              {
+                q: "廚房裡有外觀都是白色的「食鹽」和「砂糖」，在不能隨便品嚐的情況下，哪種觀察方法最適合分辨它們？",
+                options: ["用眼睛看顆粒大小、鼻子聞氣味、手摸觸感", "直接抓一大把放進嘴巴吃", "把兩種粉末倒進水溝裡"],
+                ans: 0, hint: "回想自然課教的「五官觀察法」，除了嘴巴以外，還有哪些感官可以幫忙？",
+                exp: "科學觀察時，我們會善用眼睛（視覺）、鼻子（嗅覺）和雙手（觸覺）來比較顆粒大小與氣味特徵，絕對不能隨意品嚐！"
+              }
+            ]
+          },
+          {
+            id: 2, name: "結晶鹽岩山", stampName: "溶解大師章", icon: "🧪", color: 0x0284c7,
+            desc: "西北方的結晶鹽岩山，隱藏著物質在水中「溶解」與加速溶解的秘密！",
+            questions: [
+              {
+                q: "把一匙食鹽放進透明水杯中攪拌後，食鹽顆粒看不見了且整杯水依然清澈，這種現象稱為什麼？",
+                options: ["蒸發", "溶解", "結冰"],
+                ans: 1, hint: "物質均勻分散在水中、看不見顆粒也不會沉澱的現象，叫做「溶○」。",
+                exp: "像食鹽或砂糖這樣，均勻分散在水中、看不見顆粒且不會沉澱的現象，就叫做「溶解」。"
+              }
+            ]
+          },
+          {
+            id: 3, name: "紫甘藍魔法泉", stampName: "酸鹼偵探章", icon: "🥬", color: 0x9333ea,
+            desc: "島嶼北峰的紫色魔法泉水，遇到酸性和鹼性水溶液就會變身成不同顏色！",
+            questions: [
+              {
+                q: "將紫藍色的「紫色高麗菜汁」滴入酸酸的「檸檬汁」中，水溶液會變成什麼顏色？",
+                options: ["偏紅色（粉紅色）", "墨黑色", "亮黃色"],
+                ans: 0, hint: "酸性水溶液（如檸檬汁、食用醋）會讓紫色高麗菜汁變成暖色系的「○紅色」。",
+                exp: "紫色高麗菜汁是天然酸鹼指示劑，遇到檸檬汁、白醋這類「酸性水溶液」會變成漂亮的偏紅色！"
+              }
+            ]
+          },
+          {
+            id: 4, name: "泡沫蘇打火山", stampName: "氣泡反應章", icon: "🌋", color: 0xef4444,
+            desc: "東北方的蘇打火山，小蘇打粉遇上食用醋會產生大量二氧化碳氣泡！",
+            questions: [
+              {
+                q: "當廚房裡的「小蘇打粉」遇到「食用醋」時，會立刻產生大量氣泡，這些氣泡是什麼氣體？",
+                options: ["氧氣", "二氧化碳", "水蒸氣"],
+                ans: 1, hint: "汽水裡讓人覺得刺刺涼涼的氣泡，也是這同一種氣體喔！",
+                exp: "小蘇打（鹼性）與醋（酸性）混合會產生化學反應，釋放出大量的「二氧化碳」氣體。"
+              }
+            ]
+          },
+          {
+            id: 5, name: "安全實驗基地", stampName: "安全守則章", icon: "🛡️", color: 0x10b981,
+            desc: "東南港灣的安全實驗基地，通過最終安全考驗就能獲得全島最後一枚郵票！",
+            questions: [
+              {
+                q: "在廚房做科學實驗時，下列哪一項行為是最安全、最正確的？",
+                options: ["在大人或老師陪同下進行，實驗後洗手並整理桌面", "把廚房所有清潔劑倒在一起混合", "一邊做實驗一邊大口吃零食"],
+                ans: 0, hint: "遵守實驗室與廚房安全規範，不隨意混合不明液體、不邊吃邊做實驗。",
+                exp: "在師長指導下安全操作，不隨意混合清潔劑，實驗後確實清潔雙手，才是真正專業的小小科學家！"
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* =================================================================== */
+    /* 4. 遊戲與雲端連線狀態管理                                            */
+    /* =================================================================== */
+    const ROLE_INFO = {
+      scientist: { name: "自然觀察家", icon: "🔬", colorHex: 0x0284c7, baseHints: 2 },
+      explorer:  { name: "叢林尋寶家", icon: "🧭", colorHex: 0x059669, baseHints: 1 },
+      inventor:  { name: "小小發明家", icon: "⚙️", colorHex: 0xd97706, baseHints: 1 }
+    };
+
+    const LS_ISLANDS_KEY = "sci3d_islands_v2";
+    const LS_FB_CFG_KEY = "sci3d_firebase_cfg_v2";
+    const LS_ADMIN_PASS_KEY = "sci3d_admin_pass_v2";
+
+    let islandsList = [];
+    let firebaseDb = null;
+    let isFirebaseConnected = false;
+    let leaderboardData = {};
+
+    const state = {
+      currentIslandKey: "air",
+      stampTabKey: "air",
+      className: "",
+      seatNumber: "",
+      playerName: "",
+      role: "scientist",
+      stars: 0,
+      collectedStamps: {},
+      chestOpened: {},
+      shieldAvailable: false
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 3400);
+    }
+
+    function getIslandByKey(key) {
+      return islandsList.find(i => i.key === key) || islandsList[0];
+    }
+
+    function ensureStateContainers() {
+      islandsList.forEach(isl => {
+        if (!isl.grade) isl.grade = "自然探險";
+        if (!state.collectedStamps[isl.key]) state.collectedStamps[isl.key] = [];
+        if (state.chestOpened[isl.key] === undefined) state.chestOpened[isl.key] = false;
+      });
+      if (!islandsList.some(i => i.key === state.currentIslandKey) && islandsList.length > 0) {
+        state.currentIslandKey = islandsList[0].key;
+      }
+    }
+
+    /* =================================================================== */
+    /* 5. Firebase 即時資料庫連線與雙向同步引擎                             */
+    /* =================================================================== */
+    function getSavedFirebaseConfig() {
+      if (EMBEDDED_FIREBASE_CONFIG) return EMBEDDED_FIREBASE_CONFIG;
+      try {
+        const raw = localStorage.getItem(LS_FB_CFG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateConnectionUI(connected, labelText) {
+      isFirebaseConnected = connected;
+      const badge = document.getElementById("sync-status-badge");
+      const dot = document.getElementById("hud-sync-dot");
+      if (connected) {
+        badge.className = "bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-full text-[11px] font-black";
+        badge.textContent = labelText || "🟢 Firebase 雲端即時連線中";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+      } else {
+        badge.className = "bg-slate-100 text-slate-600 border border-slate-300 px-2.5 py-1 rounded-full text-[11px] font-bold";
+        badge.textContent = labelText || "⚪ 本機模式（未綁定雲端）";
+        dot.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+      }
+    }
+
+    function initFirebaseRealtime(config) {
+      if (!config || !config.databaseURL) {
+        updateConnectionUI(false);
+        return;
+      }
+      try {
+        if (firebase.apps.length > 0) {
+          firebase.apps.forEach(app => app.delete());
+        }
+        firebase.initializeApp(config);
+        firebaseDb = firebase.database();
+
+        firebaseDb.ref(".info/connected").on("value", (snap) => {
+          if (snap.val() === true) {
+            updateConnectionUI(true, "🟢 Firebase 雲端多人同步中");
+          } else {
+            updateConnectionUI(false, "🟡 雲端連線重連中...");
+          }
+        });
+
+        firebaseDb.ref("sci3d/islands").on("value", (snap) => {
+          const val = snap.val();
+          if (Array.isArray(val) && val.length > 0) {
+            const prevCount = islandsList.length;
+            islandsList = val;
+            ensureStateContainers();
+            rebuildDynamicWorld();
+            renderSetupIslandCards();
+            updateHUD();
+            renderAdminIslandList();
+            if (islandsList.length > prevCount && prevCount > 0) {
+              const newest = islandsList[islandsList.length - 1];
+              showToast(`🏝️ 老師剛剛在雲端新增了【${newest.grade}｜${newest.name}】，快去航行探索吧！`);
+            }
+          } else {
+            firebaseDb.ref("sci3d/islands").set(islandsList);
+          }
+        });
+
+        firebaseDb.ref("sci3d/players").on("value", (snap) => {
+          leaderboardData = snap.val() || {};
+          if (!document.getElementById("modal-leaderboard").classList.contains("hidden")) {
+            renderLeaderboard();
+          }
+        });
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        updateConnectionUI(false, "🔴 Firebase 設定格式有誤");
+      }
+    }
+
+    function syncPlayerProgressToCloud() {
+      if (!state.playerName) return;
+      const totalStamps = Object.values(state.collectedStamps).reduce((acc, arr) => acc + arr.length, 0);
+      const roleCfg = ROLE_INFO[state.role] || ROLE_INFO.scientist;
+      const playerKey = `${state.className}_${state.seatNumber}_${state.playerName}`.replace(/[.#$\[\]\/]/g, "_");
+      const record = {
+        className: state.className,
+        seatNumber: state.seatNumber,
+        playerName: state.playerName,
+        roleName: roleCfg.name,
+        roleIcon: roleCfg.icon,
+        stars: state.stars,
+        totalStamps: totalStamps,
+        updatedAt: Date.now()
+      };
+
+      leaderboardData[playerKey] = record;
+
+      if (isFirebaseConnected && firebaseDb) {
+        firebaseDb.ref(`sci3d/players/${playerKey}`).set(record);
+      }
+    }
+
+    function saveIslandsToStorageAndCloud() {
+      localStorage.setItem(LS_ISLANDS_KEY, JSON.stringify(islandsList));
+      if (isFirebaseConnected && firebaseDb) {
+        firebaseDb.ref("sci3d/islands").set(islandsList);
+      }
+    }
+
+    try {
+      const cached = localStorage.getItem(LS_ISLANDS_KEY);
+      islandsList = cached ? JSON.parse(cached) : JSON.parse(JSON.stringify(DEFAULT_ISLAND_LIST));
+    } catch (e) {
+      islandsList = JSON.parse(JSON.stringify(DEFAULT_ISLAND_LIST));
+    }
+    ensureStateContainers();
+
+    /* =================================================================== */
+    /* 6. Three.js 動態多島嶼 3D 場景建構引擎 + 空中飛船看板工廠             */
+    /* =================================================================== */
+    const container = document.getElementById("three-container");
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x7dd3fc);
+    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0075);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 350);
+    camera.position.set(0, 14, 18);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.15;
+    controls.minDistance = 8;
+    controls.maxDistance = 46;
+    controls.target.set(0, 0.5, 0);
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xfde68a, 0.88);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
+    dirLight.position.set(20, 32, 20);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 140;
+    const d = 65;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    const ocean = new THREE.Mesh(
+      new THREE.CylinderGeometry(180, 180, 0.5, 64),
+      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.25, metalness: 0.1 })
+    );
+    ocean.position.set(0, -0.6, 0);
+    ocean.receiveShadow = true;
+    scene.add(ocean);
+
+    const worldDynamicGroup = new THREE.Group();
+    scene.add(worldDynamicGroup);
+
+    const interactiveMeshes = [];
+    const landmarkObjects = {};
+    const clouds = [];
+    const blimps = [];
+
+    function roundRectCanvas(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function createBannerTexture(gradeText, islandName, badge, accentHex) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 768;
+      canvas.height = 256;
+      const ctx = canvas.getContext("2d");
+
+      // 外框陰影與白底卡片
+      ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
+      roundRectCanvas(ctx, 18, 22, 736, 218, 38);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      roundRectCanvas(ctx, 12, 12, 736, 218, 38);
+      ctx.fill();
+
+      // 彩色粗邊框
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = accentHex || "#0284c7";
+      roundRectCanvas(ctx, 12, 12, 736, 218, 38);
+      ctx.stroke();
+
+      // 上方年級膠囊標籤
+      const pillText = `🎓 ${gradeText || "自然探險"}`;
+      ctx.fillStyle = accentHex || "#0284c7";
+      roundRectCanvas(ctx, 224, 30, 312, 54, 27);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 32px 'Noto Sans TC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(pillText, 380, 58);
+
+      // 下方主島嶼名稱
+      ctx.fillStyle = "#0f172a";
+      const mainLabel = `${badge || "🏝️"} ${islandName}`;
+      const fontSize = mainLabel.length > 9 ? 50 : 60;
+      ctx.font = `900 ${fontSize}px 'Noto Sans TC', sans-serif`;
+      ctx.fillText(mainLabel, 380, 152);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createIslandBlimpBanner(parent, isl, center, theme) {
+      const blimpRoot = new THREE.Group();
+      blimpRoot.position.set(center.x, 7.2, center.z - 1.5);
+
+      // 1. 3D 飛船氣囊本體
+      const hullGeo = new THREE.SphereGeometry(1.15, 24, 16);
+      hullGeo.scale(2.1, 0.85, 0.85);
+      const hullMat = new THREE.MeshStandardMaterial({ color: theme.blimpNum || 0x0284c7, roughness: 0.35 });
+      const hullMesh = new THREE.Mesh(hullGeo, hullMat);
+      hullMesh.position.y = 2.15;
+      hullMesh.castShadow = true;
+      blimpRoot.add(hullMesh);
+
+      // 飛船中央金色裝飾環
+      const stripeGeo = new THREE.CylinderGeometry(0.99, 0.99, 0.45, 24);
+      stripeGeo.rotateZ(Math.PI / 2);
+      const stripeMesh = new THREE.Mesh(
+        stripeGeo,
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 })
+      );
+      stripeMesh.position.y = 2.15;
+      blimpRoot.add(stripeMesh);
+
+      // 飛船尾翼
+      const finMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b });
+      const finV = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.35, 0.08), finMat);
+      finV.position.set(-2.1, 2.15, 0);
+      blimpRoot.add(finV);
+
+      const finH = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 1.35), finMat);
+      finH.position.set(-2.1, 2.15, 0);
+      blimpRoot.add(finH);
+
+      // 兩條懸掛鋼索
+      const ropeMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+      [-1.45, 1.45].forEach(rx => {
+        const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.15, 8), ropeMat);
+        rope.position.set(rx, 1.15, 0);
+        blimpRoot.add(rope);
+      });
+
+      // 2. 懸掛式高解析度橫幅看板 (自動朝向攝影機，方便任何角度閱讀)
+      const bannerTex = createBannerTexture(isl.grade, isl.name, isl.badge, theme.blimpHex);
+      const bannerSpriteMat = new THREE.SpriteMaterial({ map: bannerTex, transparent: true });
+      const bannerSprite = new THREE.Sprite(bannerSpriteMat);
+      bannerSprite.scale.set(6.4, 2.15, 1);
+      bannerSprite.position.set(0, 0.05, 0);
+      blimpRoot.add(bannerSprite);
+
+      // 3. 飛船與看板點擊熱區（點擊即可直接航行至該島嶼）
+      const hitMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(6.6, 4.2, 2.5),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitMesh.position.y = 1.1;
+      hitMesh.userData = { type: "island_ground", islandKey: isl.key };
+      blimpRoot.add(hitMesh);
+      interactiveMeshes.push(hitMesh);
+
+      parent.add(blimpRoot);
+      blimps.push({ group: blimpRoot, baseX: center.x, baseY: 7.2, baseZ: center.z - 1.5 });
+    }
+
+    function createLowPolyTree(parent, x, z, scale, c1, c2) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.18 * scale, 0.26 * scale, 1.1 * scale, 8),
+        new THREE.MeshStandardMaterial({ color: 0x92400e })
+      );
+      trunk.position.y = 0.55 * scale;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      const leaves1 = new THREE.Mesh(
+        new THREE.ConeGeometry(0.95 * scale, 1.5 * scale, 8),
+        new THREE.MeshStandardMaterial({ color: c1 })
+      );
+      leaves1.position.y = 1.45 * scale;
+      leaves1.castShadow = true;
+      tree.add(leaves1);
+
+      const leaves2 = new THREE.Mesh(
+        new THREE.ConeGeometry(0.72 * scale, 1.2 * scale, 8),
+        new THREE.MeshStandardMaterial({ color: c2 })
+      );
+      leaves2.position.y = 2.1 * scale;
+      leaves2.castShadow = true;
+      tree.add(leaves2);
+
+      tree.position.set(x, 0.45, z);
+      parent.add(tree);
+    }
+
+    function rebuildDynamicWorld() {
+      while (worldDynamicGroup.children.length > 0) {
+        worldDynamicGroup.remove(worldDynamicGroup.children[0]);
+      }
+      interactiveMeshes.length = 0;
+      clouds.length = 0;
+      blimps.length = 0;
+      for (const k in landmarkObjects) delete landmarkObjects[k];
+
+      islandsList.forEach((isl, idx) => {
+        const center = computeIslandCenter(idx);
+        isl._center = center;
+        const theme = ISLAND_THEMES[isl.themeKey] || ISLAND_THEMES.air;
+
+        // 島嶼上空飛船與年級名稱看板
+        createIslandBlimpBanner(worldDynamicGroup, isl, center, theme);
+
+        const beach = new THREE.Mesh(
+          new THREE.CylinderGeometry(9.6, 10.6, 0.8, 36),
+          new THREE.MeshStandardMaterial({ color: theme.beach, roughness: 0.85 })
+        );
+        beach.position.set(center.x, -0.15, center.z);
+        beach.receiveShadow = true;
+        worldDynamicGroup.add(beach);
+
+        const grass = new THREE.Mesh(
+          new THREE.CylinderGeometry(8.2, 9.2, 0.9, 32),
+          new THREE.MeshStandardMaterial({ color: theme.grass, roughness: 0.8 })
+        );
+        grass.position.set(center.x, 0.05, center.z);
+        grass.receiveShadow = true;
+        worldDynamicGroup.add(grass);
+
+        const islandClickZone = new THREE.Mesh(
+          new THREE.CylinderGeometry(8.5, 8.5, 0.2, 24),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        islandClickZone.position.set(center.x, 0.52, center.z);
+        islandClickZone.userData = { type: "island_ground", islandKey: isl.key };
+        worldDynamicGroup.add(islandClickZone);
+        interactiveMeshes.push(islandClickZone);
+
+        const hill = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.6, 4.2, 1.4, 24),
+          new THREE.MeshStandardMaterial({ color: theme.hill, roughness: 0.85 })
+        );
+        hill.position.set(center.x, 0.7, center.z - 1.2);
+        hill.castShadow = true;
+        hill.receiveShadow = true;
+        worldDynamicGroup.add(hill);
+
+        const chestGroup = new THREE.Group();
+        chestGroup.position.set(center.x, 1.4, center.z - 1.2);
+
+        const chestBox = new THREE.Mesh(
+          new THREE.BoxGeometry(0.95, 0.6, 0.68),
+          new THREE.MeshStandardMaterial({ color: theme.chestBox, roughness: 0.5 })
+        );
+        chestBox.position.y = 0.3;
+        chestBox.castShadow = true;
+        chestGroup.add(chestBox);
+
+        const chestLid = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.34, 0.34, 0.96, 12, 1, false, 0, Math.PI),
+          new THREE.MeshStandardMaterial({ color: theme.chestLid, metalness: 0.4, roughness: 0.3 })
+        );
+        chestLid.rotation.z = Math.PI / 2;
+        chestLid.position.y = 0.6;
+        chestLid.castShadow = true;
+        if (state.chestOpened[isl.key]) chestLid.rotation.x = -0.65;
+        chestGroup.add(chestLid);
+
+        const chestHitbox = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 1.4, 1.4),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        chestHitbox.position.y = 0.5;
+        chestHitbox.userData = { type: "chest", islandKey: isl.key };
+        chestGroup.add(chestHitbox);
+        interactiveMeshes.push(chestHitbox);
+
+        worldDynamicGroup.add(chestGroup);
+        landmarkObjects[`${isl.key}_chest`] = { group: chestGroup, lid: chestLid };
+
+        [[-7.2, 0.2, 0.9], [-2.5, 6.2, 0.85], [2.4, 6.5, 1.0], [7.2, -0.5, 0.9], [-2.2, -6.8, 0.8], [2.8, -6.5, 0.95]].forEach(t => {
+          createLowPolyTree(worldDynamicGroup, center.x + t[0], center.z + t[1], t[2], theme.tree1, theme.tree2);
+        });
+
+        const cloudGroup = new THREE.Group();
+        const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+        [[-0.8, 0, 0, 0.7], [0, 0.2, 0, 0.95], [0.85, -0.05, 0, 0.65]].forEach(p => {
+          const m = new THREE.Mesh(new THREE.DodecahedronGeometry(p[3], 1), cMat);
+          m.position.set(p[0], p[1], p[2]);
+          cloudGroup.add(m);
+        });
+        cloudGroup.position.set(center.x - 6.5, 10.5, center.z - 6.5);
+        worldDynamicGroup.add(cloudGroup);
+        clouds.push(cloudGroup);
+
+        if (idx > 0) {
+          const prevCenter = islandsList[idx - 1]._center;
+          for (let b = 1; b <= 4; b++) {
+            const t = b / 5;
+            const buoy = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.22, 0.3, 0.55, 10),
+              new THREE.MeshStandardMaterial({ color: b % 2 === 0 ? 0xf59e0b : 0xffffff })
+            );
+            buoy.position.set(
+              prevCenter.x + (center.x - prevCenter.x) * t,
+              -0.25,
+              prevCenter.z + (center.z - prevCenter.z) * t
+            );
+            worldDynamicGroup.add(buoy);
+          }
+        }
+
+        isl.landmarks.forEach((lm, lmIdx) => {
+          const offset = LANDMARK_OFFSETS[lmIdx % LANDMARK_OFFSETS.length];
+          const lx = center.x + offset.dx;
+          const lz = center.z + offset.dz;
+          lm._pos = { x: lx, z: lz };
+
+          const group = new THREE.Group();
+          group.position.set(lx, 0.5, lz);
+
+          const base = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.05, 1.25, 0.35, 16),
+            new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+          );
+          base.position.y = 0.17;
+          base.receiveShadow = true;
+          base.castShadow = true;
+          group.add(base);
+
+          let building;
+          const bMat = new THREE.MeshStandardMaterial({ color: lm.color || offset.color, roughness: 0.38 });
+          if (lm.id === 1) {
+            building = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 1.8, 12), bMat);
+            building.position.y = 1.15;
+          } else if (lm.id === 2) {
+            building = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), bMat);
+            building.position.y = 1.15;
+          } else if (lm.id === 3) {
+            building = new THREE.Mesh(new THREE.TorusKnotGeometry(0.55, 0.2, 48, 8), bMat);
+            building.position.y = 1.35;
+          } else if (lm.id === 4) {
+            building = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.7, 12), bMat);
+            building.position.y = 1.1;
+          } else {
+            building = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 1.2), bMat);
+            building.position.y = 0.95;
+          }
+          building.castShadow = true;
+          group.add(building);
+
+          const isDone = (state.collectedStamps[isl.key] || []).includes(lm.id);
+          const ringMat = new THREE.MeshBasicMaterial({ color: isDone ? 0x10b981 : 0xfef08a, side: THREE.DoubleSide });
+          const ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.72, 24), ringMat);
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.y = 2.45;
+          group.add(ring);
+
+          const hitbox = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.3, 1.3, 2.8, 12),
+            new THREE.MeshBasicMaterial({ visible: false })
+          );
+          hitbox.position.y = 1.3;
+          hitbox.userData = { type: "landmark", islandKey: isl.key, landmarkId: lm.id };
+          group.add(hitbox);
+          interactiveMeshes.push(hitbox);
+
+          worldDynamicGroup.add(group);
+          landmarkObjects[`${isl.key}_${lm.id}`] = { group, building, ring };
+        });
+      });
+    }
+
+    const playerGroup = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0284c7 });
+    const bodyMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.9, 16), bodyMat);
+    bodyMesh.position.y = 0.55;
+    bodyMesh.castShadow = true;
+    playerGroup.add(bodyMesh);
+
+    const headMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.36, 16, 16),
+      new THREE.MeshStandardMaterial({ color: 0xfed7aa })
+    );
+    headMesh.position.y = 1.25;
+    headMesh.castShadow = true;
+    playerGroup.add(headMesh);
+
+    const hatMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
+    const hatMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.44, 0.22, 16), hatMat);
+    hatMesh.position.y = 1.54;
+    hatMesh.castShadow = true;
+    playerGroup.add(hatMesh);
+
+    playerGroup.position.set(0, 0.5, 4.2);
+    scene.add(playerGroup);
+
+    let playerTargetPos = new THREE.Vector3(0, 0.5, 4.2);
+    let cameraTargetPos = new THREE.Vector3(0, 14, 18);
+    let controlsTargetPos = new THREE.Vector3(0, 0.5, 0);
+    let isCameraTransitioning = false;
+
+    function updatePlayerAppearance() {
+      const info = ROLE_INFO[state.role] || ROLE_INFO.scientist;
+      bodyMat.color.setHex(info.colorHex);
+      hatMat.color.setHex(state.role === "explorer" ? 0x15803d : state.role === "inventor" ? 0xf59e0b : 0x38bdf8);
+    }
+
+    rebuildDynamicWorld();
+
+    /* =================================================================== */
+    /* 7. 島嶼航行切換與 3D 射線互動                                        */
+    /* =================================================================== */
+    function switchActiveIsland(islKey, announce = true) {
+      const isl = getIslandByKey(islKey);
+      if (!isl) return;
+      state.currentIslandKey = isl.key;
+      const c = isl._center || { x: 0, z: 0 };
+
+      playerTargetPos.set(c.x, 0.5, c.z + 4.2);
+      controlsTargetPos.set(c.x, 0.5, c.z);
+      cameraTargetPos.set(c.x, 14, c.z + 18);
+      isCameraTransitioning = true;
+
+      document.getElementById("landmark-banner").classList.add("hidden");
+      updateHUD();
+      if (announce) {
+        showToast(`⛵ 已航行抵達【${isl.grade || "自然探險"}｜${isl.name}】！`);
+      }
+    }
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+    let selectedLandmark = null;
+    let selectedLandmarkIslandKey = "air";
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener("pointerup", (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 8) return;
+      if (!document.getElementById("screen-setup").classList.contains("hidden")) return;
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const hits = raycaster.intersectObjects(interactiveMeshes);
+      if (hits.length > 0) {
+        const ud = hits[0].object.userData;
+        if (ud.type === "landmark") {
+          if (state.currentIslandKey !== ud.islandKey) switchActiveIsland(ud.islandKey, false);
+          focusLandmark(ud.islandKey, ud.landmarkId);
+        } else if (ud.type === "chest") {
+          if (state.currentIslandKey !== ud.islandKey) switchActiveIsland(ud.islandKey, false);
+          openTreasureChest(ud.islandKey);
+        } else if (ud.type === "island_ground") {
+          if (state.currentIslandKey !== ud.islandKey) switchActiveIsland(ud.islandKey, true);
+        }
+      }
+    });
+
+    function focusLandmark(islKey, id) {
+      const isl = getIslandByKey(islKey);
+      const lm = isl.landmarks.find(item => item.id === id);
+      if (!lm) return;
+      selectedLandmark = lm;
+      selectedLandmarkIslandKey = islKey;
+
+      const c = isl._center || { x: 0, z: 0 };
+      const lp = lm._pos || c;
+      playerTargetPos.set(c.x + (lp.x - c.x) * 0.72, 0.5, c.z + (lp.z - c.z) * 0.72);
+
+      const isStamped = (state.collectedStamps[islKey] || []).includes(lm.id);
+      document.getElementById("banner-icon").textContent = lm.icon;
+      document.getElementById("banner-title").textContent = `第 ${lm.id} 站：${lm.name} ${isStamped ? "✅(已集章)" : ""}`;
+      document.getElementById("banner-desc").textContent = lm.desc;
+      document.getElementById("btn-enter-landmark").textContent = isStamped ? "🔄 再次複習挑戰" : "🚀 進入關卡挑戰";
+      document.getElementById("landmark-banner").classList.remove("hidden");
+    }
+
+    function openTreasureChest(islKey) {
+      const isl = getIslandByKey(islKey);
+      const c = isl._center || { x: 0, z: 0 };
+      playerTargetPos.set(c.x, 0.5, c.z + 0.3);
+
+      if (state.chestOpened[islKey]) {
+        showToast(`✨ 【${isl.chestName}】已經開啟過囉！快去收集本島全部 5 枚地標郵票吧！`);
+        return;
+      }
+      state.chestOpened[islKey] = true;
+      const chestObj = landmarkObjects[`${islKey}_chest`];
+      if (chestObj) chestObj.lid.rotation.x = -0.65;
+
+      const bonusStars = state.role === "explorer" ? 6 : 3;
+      state.stars += bonusStars;
+      updateHUD();
+      syncPlayerProgressToCloud();
+      showToast(`🎁 發現【${isl.chestName}】！${state.role === "explorer" ? "【叢林尋寶家】雙倍加成，" : ""}獲得 ⭐ +${bonusStars} 顆星星！`);
+    }
+
+    /* =================================================================== */
+    /* 8. 闖關答題介面                                                      */
+    /* =================================================================== */
+    let quizSession = { islandKey: "air", landmark: null, qIdx: 0, hintsLeft: 2, answered: false };
+
+    document.getElementById("btn-close-banner").addEventListener("click", () => {
+      document.getElementById("landmark-banner").classList.add("hidden");
+    });
+
+    document.getElementById("btn-enter-landmark").addEventListener("click", () => {
+      if (!selectedLandmark) return;
+      document.getElementById("landmark-banner").classList.add("hidden");
+      startLandmarkQuiz(selectedLandmarkIslandKey, selectedLandmark);
+    });
+
+    function startLandmarkQuiz(islKey, lm) {
+      const roleCfg = ROLE_INFO[state.role] || ROLE_INFO.scientist;
+      const isl = getIslandByKey(islKey);
+      quizSession = { islandKey: islKey, landmark: lm, qIdx: 0, hintsLeft: roleCfg.baseHints, answered: false };
+      if (state.role === "inventor") state.shieldAvailable = true;
+
+      document.getElementById("quiz-landmark-tag").textContent = `${isl.grade || ""}・${isl.name}・地標 ${lm.id} / ${isl.landmarks.length}`;
+      document.getElementById("quiz-title").textContent = `${lm.icon} ${lm.name}`;
+      document.getElementById("hint-count-badge").textContent = quizSession.hintsLeft;
+      renderQuizQuestion();
+      document.getElementById("modal-quiz").classList.remove("hidden");
+    }
+
+    function renderQuizQuestion() {
+      const lm = quizSession.landmark;
+      const qObj = lm.questions[quizSession.qIdx];
+      quizSession.answered = false;
+
+      document.getElementById("quiz-q-counter").textContent = `第 ${quizSession.qIdx + 1} / ${lm.questions.length} 題`;
+      document.getElementById("quiz-icon").textContent = lm.icon;
+      document.getElementById("quiz-question").textContent = qObj.q;
+      document.getElementById("quiz-hint-box").classList.add("hidden");
+      document.getElementById("quiz-explanation-box").classList.add("hidden");
+
+      const optContainer = document.getElementById("quiz-options");
+      optContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-3d w-full text-left p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-400 font-bold text-slate-800 text-sm sm:text-base flex items-center gap-3 cursor-pointer transition";
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-full bg-sky-100 text-sky-800 font-black flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span class="flex-1">${optText}</span>
+        `;
+        btn.addEventListener("click", () => submitQuizAnswer(idx));
+        optContainer.appendChild(btn);
+      });
+    }
+
+    document.getElementById("btn-use-hint").addEventListener("click", () => {
+      if (quizSession.answered) return;
+      const hintBox = document.getElementById("quiz-hint-box");
+      if (!hintBox.classList.contains("hidden")) return;
+      if (quizSession.hintsLeft <= 0) {
+        showToast("💡 本關卡的提示次數已經用完囉！");
+        return;
+      }
+      quizSession.hintsLeft--;
+      document.getElementById("hint-count-badge").textContent = quizSession.hintsLeft;
+      const qObj = quizSession.landmark.questions[quizSession.qIdx];
+      document.getElementById("quiz-hint-text").textContent = qObj.hint || "仔細閱讀題目關鍵字，回想課本中的科學現象！";
+      hintBox.classList.remove("hidden");
+    });
+
+    function submitQuizAnswer(chosenIdx) {
+      if (quizSession.answered) return;
+      const qObj = quizSession.landmark.questions[quizSession.qIdx];
+      const isCorrect = chosenIdx === qObj.ans;
+
+      if (!isCorrect && state.shieldAvailable) {
+        state.shieldAvailable = false;
+        showToast("⚙️【小小發明家】護盾發動！幫你擋掉一次失誤，請再選一次！");
+        const btns = document.getElementById("quiz-options").querySelectorAll("button");
+        btns[chosenIdx].disabled = true;
+        btns[chosenIdx].classList.add("opacity-40", "bg-rose-50", "border-rose-300");
+        return;
+      }
+
+      quizSession.answered = true;
+      const btns = document.getElementById("quiz-options").querySelectorAll("button");
+      btns.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === qObj.ans) {
+          b.classList.remove("border-slate-200", "bg-white");
+          b.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+        } else if (idx === chosenIdx && !isCorrect) {
+          b.classList.remove("border-slate-200", "bg-white");
+          b.classList.add("border-rose-400", "bg-rose-50", "text-rose-900");
+        }
+      });
+
+      const expBox = document.getElementById("quiz-explanation-box");
+      const heading = document.getElementById("quiz-result-heading");
+      expBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-400", "bg-rose-50", "border-rose-400");
+
+      if (isCorrect) {
+        state.stars += 2;
+        updateHUD();
+        syncPlayerProgressToCloud();
+        expBox.classList.add("bg-emerald-50", "border-emerald-400");
+        heading.innerHTML = '<span class="text-emerald-700">🎉 答對了！獲得 ⭐ +2 顆星星</span>';
+      } else {
+        expBox.classList.add("bg-rose-50", "border-rose-400");
+        heading.innerHTML = '<span class="text-rose-700">💡 差一點點！來看看科學詳解：</span>';
+      }
+
+      document.getElementById("quiz-explanation-text").textContent = qObj.exp || "這是本單元的重點概念喔！";
+      const isLast = quizSession.qIdx >= quizSession.landmark.questions.length - 1;
+      document.getElementById("btn-quiz-next").textContent = isLast ? "完成關卡並領取紀念郵票 ➔" : "繼續下一題 ➔";
+    }
+
+    document.getElementById("btn-quiz-next").addEventListener("click", () => {
+      const isLast = quizSession.qIdx >= quizSession.landmark.questions.length - 1;
+      if (!isLast) {
+        quizSession.qIdx++;
+        renderQuizQuestion();
+      } else {
+        completeLandmark();
+      }
+    });
+
+    document.getElementById("btn-close-quiz").addEventListener("click", () => {
+      document.getElementById("modal-quiz").classList.add("hidden");
+    });
+
+    function completeLandmark() {
+      document.getElementById("modal-quiz").classList.add("hidden");
+      const islKey = quizSession.islandKey;
+      const lm = quizSession.landmark;
+      const isl = getIslandByKey(islKey);
+
+      if (!state.collectedStamps[islKey]) state.collectedStamps[islKey] = [];
+      if (!state.collectedStamps[islKey].includes(lm.id)) {
+        state.collectedStamps[islKey].push(lm.id);
+        const obj = landmarkObjects[`${islKey}_${lm.id}`];
+        if (obj) obj.ring.material.color.setHex(0x10b981);
+        showToast(`📮 恭喜獲得【${lm.stampName}】紀念郵票！`);
+      } else {
+        showToast(`✨ 完成【${lm.name}】複習挑戰！`);
+      }
+      updateHUD();
+      syncPlayerProgressToCloud();
+
+      if (state.collectedStamps[islKey].length >= isl.landmarks.length) {
+        setTimeout(() => openCertificate(islKey), 700);
+      }
+    }
+
+    /* =================================================================== */
+    /* 9. 動態介面渲染：首頁島嶼卡、HUD 切換列、郵票冊、即時排行榜           */
+    /* =================================================================== */
+    function renderSetupIslandCards() {
+      const container = document.getElementById("island-selector-cards");
+      document.getElementById("setup-island-count").textContent = islandsList.length;
+      container.innerHTML = "";
+
+      islandsList.forEach((isl, idx) => {
+        const isSelected = state.currentIslandKey === isl.key;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `flex items-center gap-3 p-3 rounded-2xl cursor-pointer text-left transition ${
+          isSelected ? "border-2 border-sky-500 bg-white shadow-md" : "border-2 border-slate-200 bg-white/80 hover:bg-white"
+        }`;
+        btn.innerHTML = `
+          <span class="text-3xl">${isl.badge || "🏝️"}</span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-black shrink-0">${isl.grade || "自然"}</span>
+              <span class="font-black text-sm text-slate-900 truncate">${isl.name}</span>
+              ${idx >= 2 ? '<span class="text-[10px] bg-emerald-500 text-white px-1.5 py-0.5 rounded-full font-bold shrink-0">NEW</span>' : ""}
+            </div>
+            <div class="text-[11px] text-slate-500 font-medium truncate mt-0.5">單元：${isl.unitTitle}・${isl.landmarks.length}大地標</div>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          state.currentIslandKey = isl.key;
+          renderSetupIslandCards();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function updateHUD() {
+      const roleCfg = ROLE_INFO[state.role] || ROLE_INFO.scientist;
+      const curIsl = getIslandByKey(state.currentIslandKey);
+      const curStamps = (state.collectedStamps[curIsl.key] || []).length;
+      const totalStamps = Object.values(state.collectedStamps).reduce((acc, arr) => acc + arr.length, 0);
+      const maxTotalStamps = islandsList.reduce((acc, isl) => acc + isl.landmarks.length, 0);
+
+      document.getElementById("hud-role-icon").textContent = roleCfg.icon;
+      document.getElementById("hud-player-label").textContent = `${state.className}班 ${state.seatNumber}號 ${state.playerName}`;
+      document.getElementById("hud-role-badge").textContent = roleCfg.name;
+      document.getElementById("hud-stars").textContent = state.stars;
+      document.getElementById("hud-stamps-count").textContent = `${curStamps} / ${curIsl.landmarks.length}`;
+      document.getElementById("hud-total-stamps").textContent = `${totalStamps} / ${maxTotalStamps}`;
+
+      const switcher = document.getElementById("hud-island-switcher");
+      switcher.innerHTML = '<span class="text-[11px] font-black text-slate-500 px-1.5">⛵ 航行切換：</span>';
+      islandsList.forEach(isl => {
+        const active = isl.key === state.currentIslandKey;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "px-2.5 py-1 rounded-xl text-xs font-black bg-sky-500 text-white shadow cursor-pointer transition"
+          : "px-2.5 py-1 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-amber-100 cursor-pointer transition";
+        btn.textContent = `${isl.badge || "🏝️"} [${isl.grade || "自然"}] ${isl.name}`;
+        btn.addEventListener("click", () => switchActiveIsland(isl.key, true));
+        switcher.appendChild(btn);
+      });
+
+      const certBtn = document.getElementById("btn-open-cert-hud");
+      if (curStamps >= curIsl.landmarks.length) {
+        certBtn.classList.remove("hidden");
+      } else {
+        certBtn.classList.add("hidden");
+      }
+
+      const pills = document.getElementById("quick-landmark-pills");
+      pills.innerHTML = "";
+      curIsl.landmarks.forEach(lm => {
+        const done = (state.collectedStamps[curIsl.key] || []).includes(lm.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `px-2.5 py-1.5 rounded-xl text-xs font-black shadow border cursor-pointer transition ${
+          done ? "bg-emerald-500 text-white border-emerald-600" : "glass-panel text-slate-700 border-slate-300 hover:border-amber-400"
+        }`;
+        btn.textContent = `${lm.icon} ${lm.name}${done ? " ✓" : ""}`;
+        btn.addEventListener("click", () => focusLandmark(curIsl.key, lm.id));
+        pills.appendChild(btn);
+      });
+    }
+
+    function renderStampGrid(tabKey) {
+      state.stampTabKey = tabKey;
+      const isl = getIslandByKey(tabKey);
+      const tabsContainer = document.getElementById("stamp-book-tabs");
+      tabsContainer.innerHTML = "";
+
+      islandsList.forEach(item => {
+        const active = item.key === tabKey;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "px-3.5 py-1.5 rounded-full text-xs font-black bg-rose-500 text-white shadow cursor-pointer"
+          : "px-3.5 py-1.5 rounded-full text-xs font-black bg-slate-100 text-slate-700 hover:bg-rose-100 cursor-pointer";
+        btn.textContent = `${item.badge || "🏝️"} [${item.grade || "自然"}] ${item.name} (${(state.collectedStamps[item.key] || []).length}/${item.landmarks.length})`;
+        btn.addEventListener("click", () => renderStampGrid(item.key));
+        tabsContainer.appendChild(btn);
+      });
+
+      const grid = document.getElementById("stamp-grid");
+      grid.innerHTML = "";
+      isl.landmarks.forEach(lm => {
+        const owned = (state.collectedStamps[tabKey] || []).includes(lm.id);
+        const card = document.createElement("div");
+        card.className = `p-3.5 rounded-2xl border-2 flex flex-col items-center justify-center ${
+          owned ? "bg-rose-50 border-rose-400 shadow-sm" : "bg-slate-50 border-dashed border-slate-300 opacity-60"
+        }`;
+        card.innerHTML = `
+          <div class="w-14 h-14 rounded-full flex items-center justify-center text-3xl mb-1.5 ${
+            owned ? "bg-white border-2 border-rose-400 shadow" : "bg-slate-200 grayscale"
+          }">${lm.icon}</div>
+          <div class="font-black text-xs text-slate-800">${lm.stampName}</div>
+          <div class="text-[10px] text-slate-500">${lm.name}</div>
+          <div class="text-[11px] font-bold mt-1 ${owned ? "text-rose-600" : "text-slate-400"}">
+            ${owned ? "✅ 已蓋章收集" : "尚未探索"}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const certShortcut = document.getElementById("btn-stamps-to-cert");
+      if ((state.collectedStamps[tabKey] || []).length >= isl.landmarks.length) {
+        certShortcut.classList.remove("hidden");
+      } else {
+        certShortcut.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("btn-open-stampbook").addEventListener("click", () => {
+      renderStampGrid(state.currentIslandKey);
+      document.getElementById("modal-stamps").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-stamps").addEventListener("click", () => {
+      document.getElementById("modal-stamps").classList.add("hidden");
+    });
+    document.getElementById("btn-stamps-to-cert").addEventListener("click", () => {
+      document.getElementById("modal-stamps").classList.add("hidden");
+      openCertificate(state.stampTabKey);
+    });
+
+    function renderLeaderboard() {
+      const list = document.getElementById("leaderboard-list");
+      const notice = document.getElementById("leaderboard-notice");
+      notice.textContent = isFirebaseConnected
+        ? "🟢 已連線 Firebase 雲端資料庫！全班同學的星星數與總集章即時同步中。"
+        : "⚪ 目前為本機單機模式（尚未設定 Firebase 雲端），僅顯示本機探險紀錄。";
+
+      const players = Object.values(leaderboardData).sort((a, b) => {
+        if (b.stars !== a.stars) return b.stars - a.stars;
+        return b.totalStamps - a.totalStamps;
+      });
+
+      list.innerHTML = "";
+      if (players.length === 0) {
+        list.innerHTML = '<div class="text-center py-8 text-slate-400 font-bold text-sm">目前還沒有探險家上榜，快去回答問題拿星星吧！</div>';
+        return;
+      }
+
+      players.forEach((p, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        const row = document.createElement("div");
+        row.className = `flex items-center justify-between p-3 rounded-2xl border-2 ${
+          idx === 0 ? "bg-amber-50 border-amber-400" : "bg-slate-50 border-slate-200"
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-8 text-center font-black text-base">${medal}</span>
+            <span class="text-2xl">${p.roleIcon || "🔬"}</span>
+            <div>
+              <div class="font-black text-sm text-slate-800">${p.className}班 ${p.seatNumber}號 ${p.playerName}</div>
+              <div class="text-[11px] text-slate-500 font-bold">${p.roleName || "自然觀察家"}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="font-black text-amber-600 text-sm">⭐ ${p.stars} 顆</div>
+            <div class="text-[11px] font-bold text-rose-600">📮 ${p.totalStamps} 枚郵票</div>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("btn-open-leaderboard").addEventListener("click", () => {
+      renderLeaderboard();
+      document.getElementById("modal-leaderboard").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-leaderboard").addEventListener("click", () => {
+      document.getElementById("modal-leaderboard").classList.add("hidden");
+    });
+
+    function openCertificate(islKey = state.currentIslandKey) {
+      const roleCfg = ROLE_INFO[state.role] || ROLE_INFO.scientist;
+      const isl = getIslandByKey(islKey);
+      document.getElementById("cert-student-info").textContent = `${state.className}班 ${state.seatNumber}號 ${state.playerName}`;
+      document.getElementById("cert-role-name").textContent = `「${roleCfg.name}」`;
+      document.getElementById("cert-unit-title").textContent = `「${isl.grade || ""}｜${isl.unitTitle}」`;
+      document.getElementById("cert-stamps-val").textContent = `${(state.collectedStamps[islKey] || []).length} / ${isl.landmarks.length} 枚`;
+      document.getElementById("cert-stars-val").textContent = `⭐ ${state.stars} 顆`;
+      document.getElementById("cert-date-val").textContent = new Date().toLocaleDateString("zh-TW");
+      document.getElementById("modal-certificate").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-open-cert-hud").addEventListener("click", () => openCertificate(state.currentIslandKey));
+    document.getElementById("btn-close-cert").addEventListener("click", () => {
+      document.getElementById("modal-certificate").classList.add("hidden");
+    });
+
+    /* =================================================================== */
+    /* 10. 教師管理帳號與自動新增島嶼後台                                     */
+    /* =================================================================== */
+    let isAdminAuthenticated = false;
+
+    function getAdminPassword() {
+      return localStorage.getItem(LS_ADMIN_PASS_KEY) || EMBEDDED_ADMIN_PASS;
+    }
+
+    function openAdminFlow() {
+      if (isAdminAuthenticated) {
+        openAdminConsole();
+      } else {
+        document.getElementById("admin-password-input").value = "";
+        document.getElementById("modal-admin-login").classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("btn-open-admin-login").addEventListener("click", openAdminFlow);
+    document.getElementById("btn-hud-admin").addEventListener("click", openAdminFlow);
+    document.getElementById("btn-close-admin-login").addEventListener("click", () => {
+      document.getElementById("modal-admin-login").classList.add("hidden");
+    });
+
+    document.getElementById("btn-submit-admin-login").addEventListener("click", () => {
+      const acc = document.getElementById("admin-account-input").value.trim();
+      const pwd = document.getElementById("admin-password-input").value.trim();
+      if (!acc || pwd !== getAdminPassword()) {
+        showToast("❌ 管理帳號或密碼錯誤！");
+        return;
+      }
+      isAdminAuthenticated = true;
+      document.getElementById("modal-admin-login").classList.add("hidden");
+      openAdminConsole();
+      showToast("🔓 歡迎登入教師管理後台！");
+    });
+
+    function switchAdminTab(tab) {
+      ["create", "manage", "firebase"].forEach(t => {
+        const btn = document.getElementById(`admin-tab-${t}`);
+        const panel = document.getElementById(`admin-panel-${t}`);
+        if (t === tab) {
+          btn.className = "px-4 py-2 rounded-xl text-xs font-black bg-emerald-600 text-white shadow cursor-pointer";
+          panel.classList.remove("hidden");
+        } else {
+          btn.className = "px-4 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer";
+          panel.classList.add("hidden");
+        }
+      });
+    }
+
+    document.getElementById("admin-tab-create").addEventListener("click", () => switchAdminTab("create"));
+    document.getElementById("admin-tab-manage").addEventListener("click", () => {
+      renderAdminIslandList();
+      switchAdminTab("manage");
+    });
+    document.getElementById("admin-tab-firebase").addEventListener("click", () => switchAdminTab("firebase"));
+
+    function openAdminConsole() {
+      renderAdminIslandList();
+      const cfg = getSavedFirebaseConfig();
+      if (cfg) {
+        document.getElementById("firebase-config-input").value = JSON.stringify(cfg, null, 2);
+      }
+      document.getElementById("admin-new-pass-input").value = getAdminPassword();
+      document.getElementById("modal-admin-console").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-close-admin-console").addEventListener("click", () => {
+      document.getElementById("modal-admin-console").classList.add("hidden");
+    });
+
+    document.getElementById("btn-fill-new-island-sample").addEventListener("click", () => {
+      document.getElementById("new-island-grade").value = "三下自然";
+      document.getElementById("new-island-name").value = "磁鐵魔法島";
+      document.getElementById("new-island-unit").value = "磁鐵的奧秘";
+      document.getElementById("new-island-theme").value = "magnet|🧲";
+      document.getElementById("new-island-textarea").value = [
+        "1 | 下列哪一種物品可以被磁鐵吸引？ | 鐵製迴紋針 | 塑膠尺 | 橡皮擦 | A | 磁鐵能吸引含有鐵、鈷、鎳的金屬物品 | 磁鐵主要能吸引鐵製品，塑膠和橡膠無法被吸引。",
+        "2 | 磁鐵的哪一個部位磁力最強？ | 兩端磁極（N極與S極） | 正中央位置 | 每個地方磁力都一樣 | A | 觀察磁鐵吸起最多迴紋針的地方 | 長條形或蹄形磁鐵的兩端磁極磁力最強，中央最弱。",
+        "3 | 把兩塊磁鐵的 N 極和 N 極靠近時，會發生什麼現象？ | 互相排斥推開 | 緊緊吸在一起 | 沒有任何反應 | A | 相同磁極靠近時會發生什麼事？ | 磁鐵具有「同極相斥、異極相吸」的特性。",
+        "4 | 指北針的指針其實也是一塊小磁鐵，靜止時指針的箭頭通常會指向哪個方向？ | 南北方向 | 東西方向 | 隨便亂指 | A | 地球本身就像一塊大磁鐵 | 受地磁影響，指北針靜止時會指向南北方向。",
+        "5 | 把磁鐵摔在地上或用火烤，磁鐵的磁力會產生什麼變化？ | 磁力會減弱甚至消失 | 磁力會變得超級強 | 磁鐵會變成木頭 | A | 劇烈撞擊或高溫會破壞磁鐵內部排列 | 磁鐵怕重摔與高溫，平時應妥善收納在鐵片旁保護磁力。"
+      ].join("\n");
+      showToast("📝 已填入「三下自然｜磁鐵魔法島」示範資料，按下下方按鈕即可自動造島！");
+    });
+
+    document.getElementById("btn-create-new-island").addEventListener("click", () => {
+      const gradeVal = document.getElementById("new-island-grade").value.trim() || "自然探險";
+      const islName = document.getElementById("new-island-name").value.trim();
+      const unitTitle = document.getElementById("new-island-unit").value.trim();
+      const themeRaw = document.getElementById("new-island-theme").value.split("|");
+      const themeKey = themeRaw[0] || "magnet";
+      const badge = themeRaw[1] || "🏝️";
+      const rawText = document.getElementById("new-island-textarea").value.trim();
+
+      if (!islName || !unitTitle || !rawText) {
+        showToast("⚠️ 請填寫「新島嶼名稱、課本單元名稱」並貼入題庫內容！");
+        return;
+      }
+
+      const defaultLandmarkNames = ["探險前哨站", "原理實驗室", "奧秘觀測塔", "能量挑戰營", "大師燈塔"];
+      const landmarks = LANDMARK_OFFSETS.map((off, idx) => ({
+        id: idx + 1,
+        name: `${unitTitle}・${defaultLandmarkNames[idx]}`,
+        stampName: `${unitTitle}第${idx + 1}章`,
+        icon: off.defaultIcon,
+        color: off.color,
+        desc: `歡迎來到【${gradeVal}｜${islName}】第 ${idx + 1} 站！解開所有「${unitTitle}」謎題即可收集紀念郵票。`,
+        questions: []
+      }));
+
+      const lines = rawText.split("\n").map(l => l.trim()).filter(Boolean);
+      let validCount = 0;
+
+      lines.forEach(line => {
+        const parts = line.includes("|") ? line.split("|").map(s => s.trim()) : line.split("\t").map(s => s.trim());
+        if (parts.length >= 6) {
+          const lmId = Math.min(5, Math.max(1, parseInt(parts[0], 10) || 1));
+          const ansMap = { "A": 0, "B": 1, "C": 2, "1": 0, "2": 1, "3": 2 };
+          const ansIdx = ansMap[parts[5].toUpperCase()] !== undefined ? ansMap[parts[5].toUpperCase()] : 0;
+          const targetLm = landmarks[lmId - 1];
+          if (targetLm) {
+            targetLm.questions.push({
+              q: parts[1],
+              options: [parts[2], parts[3], parts[4]],
+              ans: ansIdx,
+              hint: parts[6] || "仔細思考課堂學過的科學原理喔！",
+              exp: parts[7] || `正確答案是選項 ${["A", "B", "C"][ansIdx]}。`
+            });
+            validCount++;
+          }
+        }
+      });
+
+      if (validCount === 0) {
+        showToast("❌ 題目格式無法解析，請確認每行皆用 | 分隔至少 6 個欄位！");
+        return;
+      }
+
+      const fallbackQ = landmarks.find(l => l.questions.length > 0).questions[0];
+      landmarks.forEach(l => {
+        if (l.questions.length === 0) l.questions.push(JSON.parse(JSON.stringify(fallbackQ)));
+      });
+
+      const newKey = `isl_${Date.now()}`;
+      const newIslandObj = {
+        key: newKey,
+        grade: gradeVal,
+        name: islName,
+        unitTitle: unitTitle,
+        badge: badge,
+        themeKey: themeKey,
+        chestName: `${islName}神秘寶箱`,
+        landmarks: landmarks
+      };
+
+      islandsList.push(newIslandObj);
+      ensureStateContainers();
+      saveIslandsToStorageAndCloud();
+
+      rebuildDynamicWorld();
+      renderSetupIslandCards();
+      renderAdminIslandList();
+      updateHUD();
+
+      document.getElementById("modal-admin-console").classList.add("hidden");
+      switchActiveIsland(newKey, false);
+      showToast(`🎉 已自動造出【${gradeVal}｜${islName}】與上空飛船看板並同步給全班！`);
+    });
+
+    function renderAdminIslandList() {
+      document.getElementById("admin-island-count").textContent = islandsList.length;
+      const list = document.getElementById("admin-island-list");
+      list.innerHTML = "";
+
+      islandsList.forEach((isl, idx) => {
+        const totalQ = isl.landmarks.reduce((acc, l) => acc + l.questions.length, 0);
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between p-3 rounded-2xl border-2 border-slate-200 bg-slate-50";
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${isl.badge || "🏝️"}</span>
+            <div>
+              <div class="font-black text-sm text-slate-800">#${idx + 1} [${isl.grade || "自然"}] ${isl.name} <span class="text-xs font-bold text-sky-700">(${isl.unitTitle})</span></div>
+              <div class="text-[11px] text-slate-500">共 ${isl.landmarks.length} 座地標・${totalQ} 道題目</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" data-goto="${isl.key}" class="px-3 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs cursor-pointer">
+              ⛵ 前往視察
+            </button>
+            ${islandsList.length > 1 ? `
+              <button type="button" data-del="${isl.key}" class="px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-xs cursor-pointer">
+                🗑️ 刪除
+              </button>
+            ` : ""}
+          </div>
+        `;
+        row.querySelector("[data-goto]").addEventListener("click", () => {
+          document.getElementById("modal-admin-console").classList.add("hidden");
+          switchActiveIsland(isl.key, true);
+        });
+        const delBtn = row.querySelector("[data-del]");
+        if (delBtn) {
+          delBtn.addEventListener("click", () => {
+            islandsList = islandsList.filter(item => item.key !== isl.key);
+            ensureStateContainers();
+            saveIslandsToStorageAndCloud();
+            rebuildDynamicWorld();
+            renderSetupIslandCards();
+            renderAdminIslandList();
+            updateHUD();
+            showToast(`🗑️ 已移除【${isl.name}】`);
+          });
+        }
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById("btn-reset-all-islands").addEventListener("click", () => {
+      islandsList = JSON.parse(JSON.stringify(DEFAULT_ISLAND_LIST));
+      ensureStateContainers();
+      saveIslandsToStorageAndCloud();
+      rebuildDynamicWorld();
+      renderSetupIslandCards();
+      renderAdminIslandList();
+      updateHUD();
+      showToast("🔄 已重置為預設雙島（三上自然｜奇妙的空氣島 ＋ 廚房裡的秘密島）！");
+    });
+
+    document.getElementById("btn-clear-leaderboard").addEventListener("click", () => {
+      leaderboardData = {};
+      if (isFirebaseConnected && firebaseDb) {
+        firebaseDb.ref("sci3d/players").remove();
+      }
+      showToast("🧹 已清空排行榜紀錄！");
+    });
+
+    document.getElementById("btn-save-firebase-config").addEventListener("click", () => {
+      const raw = document.getElementById("firebase-config-input").value.trim();
+      const newPass = document.getElementById("admin-new-pass-input").value.trim();
+      if (newPass) {
+        localStorage.setItem(LS_ADMIN_PASS_KEY, newPass);
+      }
+      if (!raw) {
+        showToast("✅ 已更新管理密碼！（若要雲端同步請貼上 Firebase Config）");
+        return;
+      }
+
+      try {
+        let jsonStr = raw;
+        const braceStart = raw.indexOf("{");
+        const braceEnd = raw.lastIndexOf("}");
+        if (braceStart !== -1 && braceEnd !== -1) {
+          jsonStr = raw.slice(braceStart, braceEnd + 1)
+            .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+            .replace(/'/g, '"');
+        }
+        const parsed = JSON.parse(jsonStr);
+        if (!parsed.databaseURL) {
+          showToast("⚠️ Firebase Config 中缺少 databaseURL，請確認已建立 Realtime Database！");
+          return;
+        }
+        localStorage.setItem(LS_FB_CFG_KEY, JSON.stringify(parsed));
+        initFirebaseRealtime(parsed);
+        showToast("☁️ Firebase 設定已儲存並啟動雲端多人即時連線！");
+      } catch (err) {
+        showToast("❌ Firebase Config 格式解析失敗，請貼上完整的 { ... } 物件！");
+      }
+    });
+
+    document.getElementById("btn-export-configured-html").addEventListener("click", () => {
+      const cfg = getSavedFirebaseConfig();
+      const pass = getAdminPassword();
+      const docClone = document.documentElement.cloneNode(true);
+      const threeBox = docClone.querySelector("#three-container");
+      if (threeBox) threeBox.innerHTML = "";
+      let fullHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+      fullHtml = fullHtml.replace(
+        /const EMBEDDED_FIREBASE_CONFIG = .*?; \/\/ __EMBEDDED_FIREBASE_MARKER__/,
+        `const EMBEDDED_FIREBASE_CONFIG = ${JSON.stringify(cfg)}; // __EMBEDDED_FIREBASE_MARKER__`
+      );
+      fullHtml = fullHtml.replace(
+        /const EMBEDDED_ADMIN_PASS = .*?; \/\/ __EMBEDDED_ADMIN_PASS_MARKER__/,
+        `const EMBEDDED_ADMIN_PASS = ${JSON.stringify(pass)}; // __EMBEDDED_ADMIN_PASS_MARKER__`
+      );
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("💾 已下載乾淨綁定雲端設定的 index.html 檔！");
+    });
+
+    /* =================================================================== */
+    /* 11. 首頁角色選擇與 3D 動畫主迴圈                                     */
+    /* =================================================================== */
+    renderSetupIslandCards();
+
+    document.querySelectorAll(".role-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".role-card").forEach(c => {
+          c.classList.remove("border-sky-500", "shadow-md");
+          c.classList.add("border-slate-200", "bg-white/80");
+        });
+        card.classList.remove("border-slate-200", "bg-white/80");
+        card.classList.add("border-sky-500", "shadow-md", "bg-white");
+        state.role = card.dataset.role;
+      });
+    });
+
+    document.getElementById("btn-launch-island").addEventListener("click", () => {
+      const cls = document.getElementById("input-class").value.trim();
+      const seat = document.getElementById("input-seat").value.trim();
+      const name = document.getElementById("input-name").value.trim();
+
+      if (!cls || !seat || !name) {
+        showToast("⚠️ 請先輸入「班級、座號、探險家姓名」再登陸冒險島喔！");
+        return;
+      }
+
+      state.className = cls;
+      state.seatNumber = seat;
+      state.playerName = name;
+
+      updatePlayerAppearance();
+      switchActiveIsland(state.currentIslandKey, false);
+      syncPlayerProgressToCloud();
+
+      document.getElementById("screen-setup").classList.add("hidden");
+      document.getElementById("hud-overlay").classList.remove("hidden");
+      const isl = getIslandByKey(state.currentIslandKey);
+      showToast(`⛵ 歡迎 ${cls}班 ${seat}號 ${name} 登陸【${isl.grade || ""}｜${isl.name}】！`);
+    });
+
+    document.getElementById("btn-back-setup").addEventListener("click", () => {
+      document.getElementById("hud-overlay").classList.add("hidden");
+      document.getElementById("landmark-banner").classList.add("hidden");
+      renderSetupIslandCards();
+      document.getElementById("screen-setup").classList.remove("hidden");
+    });
+
+    document.getElementById("btn-reset-camera").addEventListener("click", () => {
+      const isl = getIslandByKey(state.currentIslandKey);
+      const c = isl._center || { x: 0, z: 0 };
+      controlsTargetPos.set(c.x, 0.5, c.z);
+      cameraTargetPos.set(c.x, 14, c.z + 18);
+      isCameraTransitioning = true;
+      showToast(`🎥 已重置為【${isl.name}】俯瞰視角`);
+    });
+
+    controls.addEventListener("start", () => {
+      isCameraTransitioning = false;
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const initialFbConfig = getSavedFirebaseConfig();
+    if (initialFbConfig) {
+      initFirebaseRealtime(initialFbConfig);
+    }
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      clouds.forEach((c, idx) => {
+        c.position.x += Math.sin(t * 0.25 + idx) * 0.004;
+      });
+
+      // 空中飛船與看板上下微幅漂浮 + 緩慢巡航
+      blimps.forEach((b, idx) => {
+        b.group.position.y = b.baseY + Math.sin(t * 1.6 + idx * 1.3) * 0.35;
+        b.group.position.x = b.baseX + Math.sin(t * 0.45 + idx) * 0.65;
+      });
+
+      Object.values(landmarkObjects).forEach((obj, idx) => {
+        if (obj.building) obj.building.rotation.y = t * 0.6 + idx;
+        if (obj.ring) obj.ring.position.y = 2.45 + Math.sin(t * 2.5 + idx) * 0.12;
+      });
+
+      const distToTarget = playerGroup.position.distanceTo(playerTargetPos);
+      if (distToTarget > 0.08) {
+        playerGroup.position.lerp(playerTargetPos, 0.08);
+        playerGroup.position.y = 0.5 + Math.abs(Math.sin(t * 12)) * 0.18;
+      } else {
+        playerGroup.position.y = 0.5;
+      }
+
+      if (isCameraTransitioning) {
+        camera.position.lerp(cameraTargetPos, 0.08);
+        controls.target.lerp(controlsTargetPos, 0.08);
+        if (camera.position.distanceTo(cameraTargetPos) < 0.15) {
+          isCameraTransitioning = false;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
