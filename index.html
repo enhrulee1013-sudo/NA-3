@@ -3,218 +3,229 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3D 自然科學冒險島｜多變地形與動態氣候版</title>
-  <!-- Three.js -->
+  <title>3D 自然科學冒險島｜多島嶼航行・多變地形・動態氣候版</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
   <style>
     :root {
       --primary: #0284c7;
-      --primary-dark: #0369a1;
       --accent: #f59e0b;
       --success: #10b981;
       --danger: #ef4444;
-      --bg-glass: rgba(15, 23, 42, 0.78);
-      --border-glass: rgba(255, 255, 255, 0.22);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #0f172a; color: #f8fafc; user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #22d3ee; color: #1e293b; user-select: none; }
     #canvas-container { position: fixed; inset: 0; z-index: 1; }
 
-    /* Top HUD */
-    #hud-top {
-      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    /* Top Left Player Card & Sail Bar (還原截圖白底高質感卡片風格) */
+    #top-left-panel {
+      position: fixed; top: 12px; left: 12px; z-index: 20;
+      display: flex; flex-direction: column; gap: 8px; max-width: calc(100vw - 24px);
       pointer-events: none;
     }
-    .hud-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; pointer-events: auto; }
-    .glass-pill {
-      background: var(--bg-glass); backdrop-filter: blur(10px);
-      border: 1px solid var(--border-glass); border-radius: 999px;
-      padding: 6px 14px; font-size: 13px; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.3); color: #fff;
+    .player-card {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px);
+      border: 2px solid #e2e8f0; border-radius: 18px;
+      padding: 8px 14px; display: inline-flex; align-items: center; gap: 10px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14); width: fit-content;
     }
-    .btn-hud {
-      cursor: pointer; transition: all 0.2s; border: 1px solid rgba(255,255,255,0.28);
-      background: rgba(30, 41, 59, 0.85); color: #fff; border-radius: 999px;
-      padding: 7px 14px; font-size: 13px; font-weight: 700;
-      display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    .avatar-badge {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; color: #fff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
     }
-    .btn-hud:hover { transform: translateY(-2px); background: rgba(51, 65, 85, 0.95); border-color: #38bdf8; }
-    .btn-weather { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: #7dd3fc; }
-    .btn-admin { background: linear-gradient(135deg, #7c3aed, #4f46e5); border-color: #c4b5fd; }
+    .player-info-main { display: flex; flex-direction: column; gap: 2px; }
+    .player-name-row { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 900; color: #0f172a; }
+    .role-tag { background: #e0f2fe; color: #0369a1; font-size: 11px; padding: 1px 7px; border-radius: 999px; font-weight: 800; }
+    .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; display: inline-block; }
+    .sync-dot.online { background: #10b981; box-shadow: 0 0 8px #10b981; }
+    .player-stats-row { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 800; color: #475569; }
 
-    /* Island Switcher Bar */
-    #island-bar {
-      position: fixed; top: 62px; left: 12px; z-index: 19;
-      display: flex; flex-wrap: wrap; gap: 8px; max-width: calc(100vw - 24px);
+    /* Sail Switcher Bar */
+    .sail-bar {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(8px);
+      border: 2px solid #e2e8f0; border-radius: 16px;
+      padding: 6px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12); width: fit-content; max-width: 660px;
     }
-    .island-chip {
-      background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(8px);
-      border: 2px solid rgba(255,255,255,0.2); border-radius: 14px;
-      padding: 6px 12px; cursor: pointer; transition: all 0.22s;
-      display: flex; flex-direction: column; align-items: flex-start;
+    .sail-label { font-size: 12px; font-weight: 900; color: #334155; padding: 0 4px; }
+    .sail-chip {
+      border: 1.5px solid #cbd5e1; background: #f8fafc; color: #1e293b;
+      border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 4px;
     }
-    .island-chip:hover { transform: translateY(-2px); border-color: #38bdf8; }
-    .island-chip.active {
-      background: linear-gradient(135deg, rgba(2,132,199,0.9), rgba(37,99,235,0.9));
-      border-color: #fde047; box-shadow: 0 0 16px rgba(56, 189, 248, 0.55);
+    .sail-chip:hover { border-color: #0284c7; background: #e0f2fe; transform: translateY(-1px); }
+    .sail-chip.active {
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff;
+      border-color: #0284c7; box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
     }
-    .island-chip .grade-tag { font-size: 10px; background: rgba(255,255,255,0.2); padding: 1px 6px; border-radius: 6px; margin-bottom: 2px; }
-    .island-chip .island-title { font-size: 13px; font-weight: 800; }
 
-    /* Landmark Bottom Dock */
-    #landmark-dock {
-      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 20;
-      background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px);
-      border: 1px solid var(--border-glass); border-radius: 20px;
-      padding: 10px 14px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
-      max-width: 96vw; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    /* Top Right Action Buttons (還原截圖右上角白底功能列 + 🌤️ 天氣切換) */
+    #top-right-panel {
+      position: fixed; top: 12px; right: 12px; z-index: 20;
+      display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; max-width: 54vw;
     }
-    .lm-btn {
-      background: rgba(30, 41, 59, 0.9); border: 2px solid rgba(148, 163, 184, 0.35);
-      color: #f1f5f9; border-radius: 14px; padding: 8px 12px; cursor: pointer;
-      font-size: 13px; font-weight: 700; transition: all 0.2s;
-      display: flex; align-items: center; gap: 6px;
+    .btn-top {
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+      border: 2px solid #e2e8f0; color: #0f172a; border-radius: 14px;
+      padding: 7px 12px; font-size: 13px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12); transition: all 0.18s;
     }
-    .lm-btn:hover { transform: translateY(-3px); border-color: #38bdf8; background: #1e3a8a; }
-    .lm-btn.cleared { border-color: #10b981; background: rgba(6, 78, 59, 0.85); }
-    .lm-btn.treasure { border-color: #f59e0b; background: linear-gradient(135deg, #b45309, #d97706); }
+    .btn-top:hover { transform: translateY(-2px); border-color: #0284c7; background: #f0f9ff; }
+    .btn-top.weather-btn { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border-color: #7dd3fc; }
+    .btn-top.admin-btn { background: #1e293b; color: #fff; border-color: #475569; }
+
+    /* Bottom Left Hint Pill */
+    #bottom-left-hint {
+      position: fixed; bottom: 14px; left: 14px; z-index: 18;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px);
+      border: 2px solid #e2e8f0; border-radius: 999px;
+      padding: 6px 14px; font-size: 12px; font-weight: 800; color: #334155;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Bottom Right Landmark Dock (還原截圖右下角地標膠囊列) */
+    #bottom-right-dock {
+      position: fixed; bottom: 14px; right: 14px; z-index: 20;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px);
+      border: 2px solid #e2e8f0; border-radius: 18px;
+      padding: 7px 10px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end;
+      max-width: 64vw; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.16);
+    }
+    .lm-pill {
+      border: 1.5px solid #cbd5e1; background: #f8fafc; color: #0f172a;
+      border-radius: 12px; padding: 6px 10px; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .lm-pill:hover { transform: translateY(-2px); border-color: #0284c7; background: #e0f2fe; }
+    .lm-pill.cleared {
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff; border-color: #059669;
+    }
+    .lm-pill.chest-btn {
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; border-color: #b45309;
+    }
 
     /* Modals */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 50; background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 14px;
+      position: fixed; inset: 0; z-index: 50; background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 14px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      background: #1e293b; border: 2px solid rgba(148, 163, 184, 0.35);
-      border-radius: 22px; width: 100%; max-width: 680px; max-height: 90vh;
-      overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+      background: #ffffff; color: #0f172a; border: 3px solid #38bdf8;
+      border-radius: 24px; width: 100%; max-width: 680px; max-height: 90vh;
+      overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
       position: relative; animation: popIn 0.22s ease-out;
     }
-    .modal-card.wide { max-width: 900px; }
+    .modal-card.wide { max-width: 920px; }
     @keyframes popIn { from { transform: scale(0.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 10px; }
-    .modal-title { font-size: 20px; font-weight: 900; color: #38bdf8; display: flex; align-items: center; gap: 8px; }
-    .btn-close { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer; }
-    .btn-close:hover { background: #ef4444; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
+    .modal-title { font-size: 20px; font-weight: 900; color: #0284c7; display: flex; align-items: center; gap: 8px; }
+    .btn-close { background: #f1f5f9; border: none; color: #475569; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; font-weight: 900; cursor: pointer; }
+    .btn-close:hover { background: #ef4444; color: #fff; }
 
     /* Quiz UI */
-    .q-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .q-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff; margin-bottom: 10px; }
     .q-badge.MC { background: #0284c7; }
     .q-badge.ORDER { background: #7c3aed; }
     .q-badge.GROUP { background: #059669; }
     .q-badge.FILL { background: #d97706; }
-    .q-text { font-size: 18px; font-weight: 700; line-height: 1.55; margin-bottom: 16px; color: #f8fafc; }
+    .q-text { font-size: 18px; font-weight: 800; line-height: 1.55; margin-bottom: 16px; color: #0f172a; }
 
-    /* MC Options */
     .mc-option {
-      width: 100%; text-align: left; background: #0f172a; border: 2px solid #334155;
-      color: #f8fafc; padding: 12px 16px; border-radius: 14px; margin-bottom: 10px;
-      font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.18s;
+      width: 100%; text-align: left; background: #f8fafc; border: 2px solid #cbd5e1;
+      color: #0f172a; padding: 12px 16px; border-radius: 14px; margin-bottom: 10px;
+      font-size: 15px; font-weight: 800; cursor: pointer; transition: all 0.18s;
       display: flex; align-items: center; gap: 10px;
     }
-    .mc-option:hover { border-color: #38bdf8; background: #1e293b; }
+    .mc-option:hover { border-color: #0284c7; background: #e0f2fe; }
 
-    /* ORDER UI */
     .order-item {
-      background: #0f172a; border: 2px solid #475569; border-radius: 12px;
+      background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px;
       padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      font-size: 15px; font-weight: 700;
+      font-size: 15px; font-weight: 800; color: #0f172a;
     }
     .order-controls button {
-      background: #334155; border: none; color: #fff; padding: 6px 10px; border-radius: 8px;
-      cursor: pointer; font-weight: 800; margin-left: 4px;
+      background: #e2e8f0; border: none; color: #0f172a; padding: 6px 10px; border-radius: 8px;
+      cursor: pointer; font-weight: 900; margin-left: 4px;
     }
-    .order-controls button:hover { background: #0284c7; }
+    .order-controls button:hover { background: #0284c7; color: #fff; }
 
-    /* GROUP UI */
-    .group-pool { display: flex; flex-wrap: wrap; gap: 8px; background: #0f172a; padding: 12px; border-radius: 14px; margin-bottom: 14px; min-height: 52px; border: 1px dashed #475569; }
+    .group-pool { display: flex; flex-wrap: wrap; gap: 8px; background: #f1f5f9; padding: 12px; border-radius: 14px; margin-bottom: 14px; min-height: 52px; border: 2px dashed #94a3b8; }
     .group-chip {
-      background: #2563eb; color: #fff; padding: 7px 12px; border-radius: 10px;
-      font-size: 14px; font-weight: 700; cursor: pointer; border: 2px solid transparent;
+      background: #0284c7; color: #fff; padding: 7px 12px; border-radius: 10px;
+      font-size: 14px; font-weight: 800; cursor: pointer; border: 2px solid transparent;
     }
-    .group-chip.selected { border-color: #fde047; background: #1d4ed8; transform: scale(1.04); }
+    .group-chip.selected { border-color: #f59e0b; background: #1d4ed8; transform: scale(1.05); }
     .group-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .group-box {
-      background: rgba(15, 23, 42, 0.9); border: 2px solid #475569; border-radius: 14px;
+      background: #f8fafc; border: 2px solid #94a3b8; border-radius: 14px;
       padding: 12px; min-height: 120px; cursor: pointer; transition: 0.2s;
     }
-    .group-box:hover { border-color: #38bdf8; }
-    .group-box h4 { font-size: 15px; color: #fde047; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; }
+    .group-box:hover { border-color: #0284c7; background: #f0f9ff; }
+    .group-box h4 { font-size: 15px; color: #0369a1; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; font-weight: 900; }
     .group-box-items { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    /* FILL UI */
     .fill-input {
-      width: 100%; padding: 14px; font-size: 18px; font-weight: 800; text-align: center;
-      border-radius: 14px; border: 2px solid #38bdf8; background: #0f172a; color: #fde047;
+      width: 100%; padding: 14px; font-size: 18px; font-weight: 900; text-align: center;
+      border-radius: 14px; border: 2.5px solid #0284c7; background: #f0f9ff; color: #0f172a;
       margin-bottom: 12px;
     }
 
     .btn-primary {
       background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: none;
-      padding: 11px 20px; border-radius: 12px; font-size: 15px; font-weight: 800;
-      cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 18px; border-radius: 12px; font-size: 14px; font-weight: 800;
+      cursor: pointer; transition: 0.18s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+    .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-success { background: linear-gradient(135deg, #059669, #10b981); }
     .btn-warning { background: linear-gradient(135deg, #d97706, #f59e0b); }
     .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); }
-    .btn-secondary { background: #334155; }
+    .btn-secondary { background: #64748b; }
 
-    .feedback-box {
-      margin-top: 14px; padding: 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; display: none;
-    }
-    .feedback-box.ok { display: block; background: rgba(6, 78, 59, 0.85); border: 1px solid #10b981; color: #d1fae5; }
-    .feedback-box.err { display: block; background: rgba(127, 29, 29, 0.85); border: 1px solid #ef4444; color: #fee2e2; }
+    .feedback-box { margin-top: 14px; padding: 14px; border-radius: 14px; font-size: 14px; line-height: 1.55; display: none; font-weight: 700; }
+    .feedback-box.ok { display: block; background: #dcfce7; border: 2px solid #10b981; color: #065f46; }
+    .feedback-box.err { display: block; background: #fee2e2; border: 2px solid #ef4444; color: #991b1b; }
 
-    /* Admin Tabs & Forms */
+    /* Admin UI */
     .tab-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab-btn {
-      padding: 8px 14px; border-radius: 10px; border: 1px solid #475569;
-      background: #0f172a; color: #cbd5e1; font-weight: 700; cursor: pointer;
-    }
-    .tab-btn.active { background: #2563eb; color: #fff; border-color: #60a5fa; }
+    .tab-btn { padding: 8px 14px; border-radius: 10px; border: 2px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 800; cursor: pointer; }
+    .tab-btn.active { background: #0284c7; color: #fff; border-color: #0284c7; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
     .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    .form-group label { font-size: 13px; font-weight: 700; color: #94a3b8; }
-    .form-control {
-      background: #0f172a; border: 1px solid #475569; color: #f8fafc;
-      padding: 9px 12px; border-radius: 10px; font-size: 14px;
-    }
+    .form-group label { font-size: 13px; font-weight: 800; color: #334155; }
+    .form-control { background: #f8fafc; border: 2px solid #cbd5e1; color: #0f172a; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 700; }
     textarea.form-control { min-height: 150px; font-family: monospace; line-height: 1.45; }
 
     .island-manage-card {
-      background: #0f172a; border: 1px solid #334155; border-radius: 14px;
+      background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px;
       padding: 14px; margin-bottom: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
 
-    /* Lightning Flash Overlay */
     #lightning-flash {
-      position: fixed; inset: 0; background: rgba(224, 242, 254, 0.75); z-index: 5;
+      position: fixed; inset: 0; background: rgba(255, 255, 255, 0.85); z-index: 6;
       pointer-events: none; opacity: 0; transition: opacity 0.08s;
     }
-
-    /* Toast */
     #toast {
-      position: fixed; top: 75px; right: 16px; z-index: 99;
-      background: rgba(15, 23, 42, 0.95); border: 2px solid #38bdf8;
-      color: #fff; padding: 10px 16px; border-radius: 12px; font-weight: 700;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.45); display: none;
+      position: fixed; top: 72px; right: 16px; z-index: 99;
+      background: #0f172a; border: 2px solid #38bdf8; color: #fff;
+      padding: 10px 16px; border-radius: 14px; font-weight: 800; font-size: 13px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.28); display: none;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 768px) {
       .form-grid, .group-boxes { grid-template-columns: 1fr; }
-      #island-bar { top: 102px; }
+      #bottom-left-hint { display: none; }
+      #bottom-right-dock { max-width: 96vw; right: 2vw; }
     }
   </style>
 </head>
@@ -223,28 +234,44 @@
   <div id="lightning-flash"></div>
   <div id="toast"></div>
 
-  <!-- Top HUD -->
-  <div id="hud-top">
-    <div class="hud-group">
-      <div class="glass-pill" id="sync-status">🟡 本機離線模式</div>
-      <div class="glass-pill">🧑‍🚀 <span id="player-name-display">科學探險家</span></div>
-      <div class="glass-pill">⭐ <span id="score-display">0</span> 分</div>
-      <div class="glass-pill">📮 <span id="stamp-count-display">0</span> 枚郵票</div>
+  <!-- Top Left: Player Profile + Multi-Island Sail Switcher -->
+  <div id="top-left-panel">
+    <div class="player-card">
+      <div class="avatar-badge" id="avatar-icon">🧑‍🚀</div>
+      <div class="player-info-main">
+        <div class="player-name-row">
+          <span id="player-name-display">科學探險家</span>
+          <span class="role-tag">自然探險家</span>
+          <span class="sync-dot" id="sync-dot" title="雲端同步狀態"></span>
+        </div>
+        <div class="player-stats-row">
+          <span>⭐ 星星：<strong id="score-display" style="color:#d97706;">0</strong></span>
+          <span>📮 本島郵票：<strong id="island-stamp-display" style="color:#0284c7;">0/5</strong></span>
+          <span>🌐 總蒐集：<strong id="total-stamp-display" style="color:#059669;">0/20</strong></span>
+        </div>
+      </div>
     </div>
-    <div class="hud-group">
-      <button class="btn-hud btn-weather" id="btn-weather-toggle" onclick="cycleWeatherManual()">☀️ 氣候：晴朗微風</button>
-      <button class="btn-hud" onclick="openPassportModal()">📖 探險郵票冊</button>
-      <button class="btn-hud" onclick="openLeaderboardModal()">🏆 英雄排行榜</button>
-      <button class="btn-hud" onclick="openProfileModal()">✏️ 改名</button>
-      <button class="btn-hud btn-admin" onclick="openAdminModal()">🔐 教師管理後台</button>
-    </div>
+
+    <div class="sail-bar" id="sail-bar"></div>
   </div>
 
-  <!-- Island Switcher Bar -->
-  <div id="island-bar"></div>
+  <!-- Top Right: Action Buttons + Weather Toggle -->
+  <div id="top-right-panel">
+    <button class="btn-top weather-btn" id="btn-weather-toggle" onclick="cycleWeatherManual()">☀️ 晴朗微風</button>
+    <button class="btn-top" onclick="openLeaderboardModal()">🏆 即時排行榜</button>
+    <button class="btn-top" onclick="openPassportModal()">📖 探險郵票冊</button>
+    <button class="btn-top" onclick="resetCameraView()">🎥 重置視角</button>
+    <button class="btn-top admin-btn" onclick="openAdminModal()">🔐 管理後台</button>
+    <button class="btn-top" onclick="openProfileModal()">👤 換角色</button>
+  </div>
 
-  <!-- Landmark Bottom Dock -->
-  <div id="landmark-dock"></div>
+  <!-- Bottom Left Hint -->
+  <div id="bottom-left-hint">
+    🧭 操作提示：拖曳旋轉海景、滾輪縮放，點擊 3D 地標建築、寶箱、或空中飛船看板即可航行探索！
+  </div>
+
+  <!-- Bottom Right Landmark Dock -->
+  <div id="bottom-right-dock"></div>
 
   <!-- Quiz Modal -->
   <div class="modal-backdrop" id="quiz-modal">
@@ -253,7 +280,7 @@
         <div class="modal-title" id="quiz-lm-title">📍 地標挑戰</div>
         <button class="btn-close" onclick="closeModal('quiz-modal')">✕</button>
       </div>
-      <div id="quiz-progress-text" style="font-size:13px; color:#94a3b8; margin-bottom:8px;">第 1 / 4 題</div>
+      <div id="quiz-progress-text" style="font-size:13px; color:#64748b; font-weight:800; margin-bottom:8px;">第 1 / 4 題</div>
       <span class="q-badge MC" id="quiz-type-badge">單選挑戰</span>
       <div class="q-text" id="quiz-question-text">題目載入中...</div>
       <div id="quiz-interactive-area"></div>
@@ -281,25 +308,35 @@
   <div class="modal-backdrop" id="leaderboard-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">🏆 全班科學探險英雄榜</div>
+        <div class="modal-title">🏆 全班科學探險即時排行榜</div>
         <button class="btn-close" onclick="closeModal('leaderboard-modal')">✕</button>
       </div>
       <div id="leaderboard-content"></div>
     </div>
   </div>
 
-  <!-- Profile Modal -->
+  <!-- Profile / Avatar Modal -->
   <div class="modal-backdrop" id="profile-modal">
-    <div class="modal-card" style="max-width:420px;">
+    <div class="modal-card" style="max-width:440px;">
       <div class="modal-header">
-        <div class="modal-title">🧑‍🚀 設定探險家姓名</div>
+        <div class="modal-title">👤 設定探險家名稱與角色</div>
         <button class="btn-close" onclick="closeModal('profile-modal')">✕</button>
       </div>
       <div class="form-group">
-        <label>請輸入班級座號與姓名（例如：401 王小明）</label>
+        <label>選擇探險家頭像</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="avatar-picker">
+          <button type="button" class="btn-top" onclick="selectAvatar('🧑‍🚀')">🧑‍🚀 太空員</button>
+          <button type="button" class="btn-top" onclick="selectAvatar('🧑‍🔬')">🧑‍🔬 科學家</button>
+          <button type="button" class="btn-top" onclick="selectAvatar('🦊')">🦊 好奇狐</button>
+          <button type="button" class="btn-top" onclick="selectAvatar('🦉')">🦉 博士鴞</button>
+          <button type="button" class="btn-top" onclick="selectAvatar('🤖')">🤖 機器人</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>班級座號與姓名（例如：401 王小明）</label>
         <input type="text" id="input-player-name" class="form-control" placeholder="輸入你的探險家代號..." />
       </div>
-      <button class="btn-primary" style="width:100%;" onclick="savePlayerName()">💾 儲存並開始冒險</button>
+      <button class="btn-primary" style="width:100%;" onclick="savePlayerName()">💾 儲存並繼續冒險</button>
     </div>
   </div>
 
@@ -311,7 +348,6 @@
         <button class="btn-close" onclick="closeModal('admin-modal')">✕</button>
       </div>
 
-      <!-- Login Gate -->
       <div id="admin-login-box">
         <div class="form-group">
           <label>請輸入教師管理密碼（預設：0988611662 或 1234）</label>
@@ -320,7 +356,6 @@
         <button class="btn-primary" onclick="verifyAdmin()">🔓 登入管理後台</button>
       </div>
 
-      <!-- Admin Dashboard -->
       <div id="admin-panel-box" style="display:none;">
         <div class="tab-bar">
           <button class="tab-btn active" onclick="switchAdminTab('tab-manage', this)">🏝️ 現有島嶼與批次匯入</button>
@@ -328,44 +363,42 @@
           <button class="tab-btn" onclick="switchAdminTab('tab-cloud', this)">☁️ Firebase 雲端與匯出</button>
         </div>
 
-        <!-- Tab 1: Manage Existing Islands & Batch Import -->
+        <!-- Tab 1: Existing Islands + Batch Import -->
         <div id="tab-manage" class="tab-pane active">
           <div id="existing-islands-list"></div>
 
-          <!-- Batch Import Drawer for Existing Island -->
-          <div id="batch-import-box" style="display:none; background:#0f172a; border:2px solid #38bdf8; border-radius:16px; padding:16px; margin-top:14px;">
+          <!-- Batch Import Drawer -->
+          <div id="batch-import-box" style="display:none; background:#f0f9ff; border:2px solid #0284c7; border-radius:16px; padding:16px; margin-top:14px;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h3 style="color:#38bdf8; font-size:16px;" id="batch-target-title">📥 批次貼入 / 匯入題庫</h3>
-              <button class="btn-secondary" style="padding:4px 10px; border-radius:8px; border:none; color:#fff; cursor:pointer;" onclick="closeBatchImport()">收起</button>
+              <h3 style="color:#0369a1; font-size:16px; font-weight:900;" id="batch-target-title">📥 批次貼入 / 匯入題庫</h3>
+              <button class="btn-secondary" style="padding:5px 12px; border-radius:8px; border:none; color:#fff; cursor:pointer; font-weight:800;" onclick="closeBatchImport()">收起</button>
             </div>
             <div class="form-grid">
               <div class="form-group">
                 <label>匯入模式</label>
                 <select id="batch-import-mode" class="form-control">
-                  <option value="append">➕ 追加到現有題庫（保留原本題目，新增在後面）</option>
-                  <option value="replace">🔄 覆蓋此島嶼所有題庫（清空舊題並整批替換）</option>
+                  <option value="append">➕ 追加到現有題庫（保留原題）</option>
+                  <option value="replace">🔄 覆蓋此島嶼所有題庫（整批替換）</option>
                 </select>
               </div>
               <div class="form-group">
-                <label>或從電腦匯入題庫檔案（.txt / .csv）</label>
+                <label>或選擇電腦檔案（.txt / .csv 題庫檔）</label>
                 <input type="file" id="batch-file-input" accept=".txt,.csv" class="form-control" onchange="handleBatchFileUpload(event)" />
               </div>
             </div>
             <div class="form-group">
               <label>直接貼入多題題庫（支援單選、ORDER 排序、GROUP 分類、FILL 填空四種格式）：</label>
               <textarea id="batch-textarea" class="form-control" placeholder="每行一題，例如：
-1 | 聲音是如何產生的？ | 物體振動 | 物體發光 | 物體變冷 | A | 摸摸看發聲的桌面 | 聲音來自物體振動。
-2 | ORDER | 請排列實驗步驟： | 步驟一;;步驟二;;步驟三 | 提示文字 | 詳解文字
-3 | GROUP | 請分類物品： | 箱A:項目1,項目2;;箱B:項目3,項目4 | 提示文字 | 詳解文字
-4 | FILL | 空氣沒有固定「○○」！（輸入2字） | 形狀 | 提示文字 | 詳解文字"></textarea>
+1 | 題目內容 | 選項A | 選項B | 選項C | A | 提示 | 詳解
+2 | ORDER | 排列步驟題目： | 步驟一;;步驟二;;步驟三 | 提示 | 詳解
+3 | GROUP | 分類題目： | 箱A:項目1,項目2;;箱B:項目3,項目4 | 提示 | 詳解
+4 | FILL | 關鍵字「○○」填空！ | 答案 | 提示 | 詳解"></textarea>
             </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button class="btn-primary btn-success" onclick="executeBatchImport()">✅ 立即解析匯入並全班同步</button>
-            </div>
+            <button class="btn-primary btn-success" onclick="executeBatchImport()">✅ 立即解析匯入並全班同步</button>
           </div>
 
-          <hr style="border-color:rgba(255,255,255,0.1); margin:16px 0;" />
-          <button class="btn-primary btn-danger" onclick="resetToDefaultFourIslands()">🔄 重置為預設四島（含三上＆四上共 65 題・4 種闖關玩法）</button>
+          <hr style="border-color:#e2e8f0; margin:16px 0;" />
+          <button class="btn-primary btn-danger" onclick="resetToDefaultFourIslands()">🔄 重置為預設四島（含三上＆四上共 80 題・4 種闖關玩法）</button>
         </div>
 
         <!-- Tab 2: Create New Island -->
@@ -400,7 +433,7 @@
                 <option value="atoll">🏝️ 環礁風車海灣（雙層沙灘＋旋轉風車）</option>
                 <option value="volcano">🌋 雙峰火山島（熔岩雙峰＋發光晶礦）</option>
                 <option value="plateau">🏛️ 階梯陽光高原（多層台地＋陽光方尖碑）</option>
-                <option value="crystal">🔮 浮空紫晶群島（懸浮空島＋能量紫晶柱）</option>
+                <option value="crystal">🔮 浮空紫晶群島（懸浮空島＋發光紫晶柱）</option>
                 <option value="glacier">❄️ 極地冰川峰（多面體雪峰＋冰晶雪松）</option>
               </select>
             </div>
@@ -444,7 +477,7 @@
 
   <script>
     // ==========================================
-    // 1. 內建預設四大島嶼題庫 (三上2島 + 四上2島 = 65題)
+    // 1. 內建預設四大島嶼題庫 (每島20題 × 4島 = 80題)
     // ==========================================
     const DEFAULT_ISLANDS = [
       {
@@ -454,8 +487,10 @@
         unit: "奇妙的空氣",
         icon: "🌬️",
         color: "#0ea5e9",
+        blimpColor: 0x0ea5e9,
         terrain: "atoll",
         weather: "sunny",
+        pos: { x: 0, z: -38 },
         landmarks: [
           {
             id: 1, name: "氣泡尋蹤港", icon: "🫧",
@@ -510,38 +545,55 @@
         name: "廚房裡的秘密島",
         unit: "廚房裡的秘密",
         icon: "🧪",
-        color: "#f97316",
+        color: "#10b981",
+        blimpColor: 0x22c55e,
         terrain: "volcano",
         weather: "sunset",
+        pos: { x: 42, z: -12 },
         landmarks: [
           {
             id: 1, name: "調味品觀察站", icon: "🧂",
             questions: [
-              { type: "MC", q: "在廚房裡分辨白糖和食鹽時，為了實驗安全，我們應該使用哪一種正確方法？", options: ["觀察顆粒形狀並做溶解實驗，不可隨意放進嘴巴品嘗", "直接抓一把放進嘴巴吃吃看", "用力吸氣大口聞粉末"], ans: "A", hint: "實驗室與廚房中的未知粉末絕對不能隨便放入口中喔！", exp: "實驗安全守則：辨認未知粉末時不可隨意品嘗，應透過外觀觀察與溶解特性分辨。" }
+              { type: "MC", q: "在廚房裡分辨白糖和食鹽時，為了實驗安全，我們應該使用哪一種正確方法？", options: ["觀察顆粒形狀並做溶解實驗，不可隨意放進嘴巴品嘗", "直接抓一把放進嘴巴吃吃看", "用力吸氣大口聞粉末"], ans: "A", hint: "實驗室與廚房中的未知粉末絕對不能隨便放入口中喔！", exp: "實驗安全守則：辨認未知粉末時不可隨意品嘗，應透過外觀觀察與溶解特性分辨。" },
+              { type: "ORDER", q: "【觀察未知粉末排序】請排列在自然課安全觀察廚房白色粉末（如太白粉、小蘇打粉）的正確步驟：", items: ["先用眼睛觀察粉末的顏色與顆粒粗細", "用放大鏡近距離仔細比較粉末光澤與形狀", "取少量粉末加入水中攪拌，觀察是否容易溶解"], hint: "由外觀到放大鏡，最後才進行加水溶解測試，全程不可品嘗！", exp: "科學觀察順序：先肉眼觀察、再使用放大鏡細看，最後進行水中溶解操作。" },
+              { type: "GROUP", q: "【觀察感官安全分類】辨認廚房裡的調味品時，請將下列行為分入「安全正確的觀察方式」與「危險禁止的行為」：", groups: { "✅ 安全正確的觀察方式": ["用眼睛看顆粒大小", "用搧聞法輕輕聞氣味"], "🚫 危險禁止的行為": ["直接用舌頭舔粉末", "把鼻子貼緊瓶口猛吸"] }, hint: "聞氣味要用手在瓶口上方輕輕搧向鼻子，絕對不能用嘴巴嘗！", exp: "安全守則：觀察粉末可用眼睛看、放大鏡照、搧聞法聞氣味，嚴禁品嘗。" },
+              { type: "FILL", q: "【安全聞氣味解密】在自然課需要聞容器內液體的氣味時，應該用手在容器上方輕輕「○○」讓氣味飄向鼻子，不可直接靠近猛吸！（請輸入 2 個中文字）", ansList: ["搧聞", "扇聞"], hint: "用手掌像扇子一樣輕輕把空氣搧向鼻子的動作！", exp: "安全實驗法：聞未知氣體時應使用「搧聞」法，避免吸入過多刺激性氣體。" }
             ]
           },
           {
             id: 2, name: "溶解魔法泉", icon: "💧",
             questions: [
-              { type: "GROUP", q: "【水中溶解分類】將下列廚房材料加入水中充分攪拌後，請分成「會完全溶解」與「不會完全溶解」：", groups: { "💧 會完全溶解在水中": ["食鹽", "白砂糖"], "🪨 不會完全溶解在水中": ["黑胡椒粒", "綠豆"] }, hint: "食鹽和砂糖攪拌後會均勻散布在水中看不見顆粒喔！", exp: "食鹽與砂糖可溶解於水形成均勻溶液；黑胡椒粒與綠豆則不會溶解。" }
+              { type: "MC", q: "把一平匙食鹽加入一杯水中充分攪拌後，食鹽顆粒不見了，整杯水看起來透明均勻，這個現象稱為什麼？", options: ["溶解", "蒸發", "凝固"], ans: "A", hint: "物質均勻分散在水中看不見顆粒的現象！", exp: "食鹽均勻分散在水中形成透明水溶液的現象稱為「溶解」。" },
+              { type: "GROUP", q: "【水中溶解分類】將下列廚房材料加入水中充分攪拌後，請分成「會完全溶解」與「不會完全溶解」：", groups: { "💧 會完全溶解在水中": ["食鹽", "白砂糖"], "🪨 不會完全溶解在水中": ["黑胡椒粒", "綠豆"] }, hint: "食鹽和砂糖攪拌後會均勻散布在水中看不見顆粒喔！", exp: "食鹽與砂糖可溶解於水形成均勻溶液；黑胡椒粒與綠豆則不會溶解。" },
+              { type: "ORDER", q: "【加速溶解實驗排序】想要讓冰糖在水中更快完全溶解，請排列正確的實驗操作步驟：", items: ["將大顆粒的冰糖研磨成細小顆粒", "把細冰糖倒入裝有溫熱開水的燒杯中", "使用玻璃棒在水中輕輕攪拌直到完全溶解"], hint: "顆粒越小、水溫越高、加上攪拌，溶解速度最快！", exp: "影響溶解快慢的三大因素：顆粒大小、水溫高低與是否攪拌。" },
+              { type: "FILL", q: "【溶解概念解密】在相同水量與水溫下，物質在水中能夠溶解的量是「○○」的，超過上限就會沉澱在杯底！（請輸入 2 個中文字）", ansList: ["有限"], hint: "與「無限」相反，代表不能無止盡一直溶解下去！", exp: "一定量的水能溶解的物質數量是「有限」的，達到飽和後多餘的食鹽或糖會沉在杯底。" }
             ]
           },
           {
             id: 3, name: "紫甘藍變色塔", icon: "🥬",
             questions: [
+              { type: "MC", q: "紫色高麗菜汁遇到小蘇打水等鹼性水溶液時，顏色會產生什麼明顯變化？", options: ["變成藍綠色", "變成鮮紅色", "完全變成透明無色"], ans: "A", hint: "紫色高麗菜汁遇酸變紅，遇鹼則會變藍綠色喔！", exp: "紫色高麗菜汁是天然酸鹼指示劑，遇鹼性溶液（如小蘇打水）會變成藍綠色。" },
+              { type: "GROUP", q: "【廚房水溶液酸鹼分類】請將下列常見的廚房水溶液分入「酸性水溶液」與「鹼性水溶液」兩個箱子：", groups: { "🍋 酸性水溶液（使紫甘藍變紅）": ["檸檬汁", "白醋"], "🧼 鹼性水溶液（使紫甘藍變藍綠）": ["小蘇打水", "肥皂水"] }, hint: "吃起來酸酸的檸檬汁與白醋是酸性；小蘇打水與肥皂水是鹼性！", exp: "檸檬汁與白醋屬於酸性；小蘇打水與肥皂水屬於鹼性。" },
+              { type: "ORDER", q: "【自製酸鹼指示劑排序】請排列製作與測試「紫色高麗菜汁酸鹼指示劑」的正確步驟：", items: ["將紫色高麗菜葉切碎放入熱水中浸泡出紫色汁液", "過濾菜葉留下純淨的紫色高麗菜汁備用", "用滴管將紫色菜汁分別滴入白醋與小蘇打水中觀察變色"], hint: "先浸泡取汁、再過濾雜質，最後用滴管滴入待測液體觀察！", exp: "製作天然指示劑流程：浸泡萃取出紫色汁液 ➔ 過濾 ➔ 滴入不同水溶液測試。" },
               { type: "FILL", q: "【酸鹼指示劑解密】將紫色高麗菜汁滴入檸檬汁或白醋等酸性溶液中時，溶液會變成偏「○」色系！（請輸入 1 個中文字）", ansList: ["紅", "粉"], hint: "紫色高麗菜汁遇到酸性會變紅，遇到鹼性小蘇打水會變藍綠色！", exp: "紫色高麗菜汁是天然酸鹼指示劑，遇酸性（檸檬汁、醋）變紅色系，遇鹼性（小蘇打水）變藍綠色系。" }
             ]
           },
           {
             id: 4, name: "氣泡火山口", icon: "🌋",
             questions: [
-              { type: "MC", q: "將廚房裡的「小蘇打粉」加入「白醋」中，會產生大量氣泡，這些氣泡主要包含哪一種氣體？", options: ["二氧化碳", "氧氣", "水蒸氣"], ans: "A", hint: "這種氣體能讓點燃的線香熄滅，也是汽水裡的氣泡成分！", exp: "小蘇打（碳酸氫鈉）與白醋（醋酸）反應會產生大量二氧化碳氣泡。" }
+              { type: "MC", q: "將廚房裡的「小蘇打粉」加入「白醋」中，會產生大量氣泡，這些氣泡主要包含哪一種氣體？", options: ["二氧化碳", "氧氣", "水蒸氣"], ans: "A", hint: "這種氣體能讓點燃的線香熄滅，也是汽水裡的氣泡成分！", exp: "小蘇打（碳酸氫鈉）與白醋（醋酸）反應會產生大量二氧化碳氣泡。" },
+              { type: "GROUP", q: "【酸鹼混合冒泡分類】下列哪一組廚房材料混合後會產生大量二氧化碳氣泡？請分入正確箱子：", groups: { "🫧 會產生大量氣泡": ["小蘇打粉 ＋ 白醋", "小蘇打粉 ＋ 檸檬汁"], "💧 不會產生氣泡反應": ["食鹽 ＋ 清水", "白砂糖 ＋ 清水"] }, hint: "「鹼性的小蘇打」遇到「酸性的白醋或檸檬汁」才會產生大量氣泡喔！", exp: "小蘇打粉與酸性溶液（白醋、檸檬汁）混合會產生二氧化碳氣泡。" },
+              { type: "ORDER", q: "【氣泡熄滅線香實驗排序】請排列「驗證小蘇打加醋產生的氣體能熄滅線香」的實驗步驟：", items: ["在廣口瓶中倒入適量小蘇打粉並加入白醋", "待瓶內產生大量氣泡後，將點燃的線香緩慢伸入瓶口上方", "觀察線香火光立刻熄滅，證明該氣體不助燃"], hint: "先製造氣體，再伸入點燃的線香，最後觀察熄滅現象！", exp: "二氧化碳具有不可燃且不助燃的特性，能使點燃的線香熄滅。" },
+              { type: "FILL", q: "【氣體特性解密】小蘇打粉加白醋產生的「○○○○」氣體比空氣重且不助燃，常被裝在滅火器中用來滅火！（請輸入 4 個中文字）", ansList: ["二氧化碳"], hint: "我們呼出的氣體與汽水裡的氣泡也是這四個字！", exp: "二氧化碳（CO2）不可燃也不助燃且比空氣重，是滅火器的重要成分。" }
             ]
           },
           {
             id: 5, name: "安全實驗基地", icon: "🛡️",
             questions: [
-              { type: "ORDER", q: "【安全實驗流程排序】請排出在廚房進行「小蘇打加醋產生氣泡」實驗的正確安全流程順序：", items: ["穿戴護目鏡並將器材整齊擺放在平穩桌面", "將適量小蘇打粉倒入杯中，再緩慢加入白醋觀察氣泡", "實驗結束後將廢液妥善清理並洗淨雙手"], hint: "先做好安全防護，再進行實驗觀察，最後整理清潔與洗手！", exp: "科學實驗三大步驟：事前防護準備、依序操作觀察、事後清潔整理。" }
+              { type: "MC", q: "進行酸鹼溶液混合實驗時，如果不小心把檸檬汁或小蘇打水濺到手背上，第一時間應該怎麼處理？", options: ["立刻用大量清水沖洗並報告老師", "用袖子隨便擦一擦繼續做實驗", "完全不用理會等它自己乾掉"], ans: "A", hint: "接觸到任何實驗溶液時，大量清水沖洗是最安全的第一步！", exp: "實驗室安全守則：皮膚沾到實驗液體時，應立即以大量清水沖洗並通知老師。" },
+              { type: "ORDER", q: "【安全實驗流程排序】請排出在廚房進行「小蘇打加醋產生氣泡」實驗的正確安全流程順序：", items: ["穿戴護目鏡並將器材整齊擺放在平穩桌面", "將適量小蘇打粉倒入杯中，再緩慢加入白醋觀察氣泡", "實驗結束後將廢液妥善清理並洗淨雙手"], hint: "先做好安全防護，再進行實驗觀察，最後整理清潔與洗手！", exp: "科學實驗三大步驟：事前防護準備、依序操作觀察、事後清潔整理。" },
+              { type: "GROUP", q: "【實驗器材使用分類】請將下列實驗器材與它們的正確用途配對分入正確箱子：", groups: { "🧪 滴管與燒杯用途": ["滴管用來吸取少量液體滴入", "燒杯用來盛裝與混合水溶液"], "🔍 放大鏡與玻棒用途": ["放大鏡用來觀察粉末細微顆粒", "玻璃棒用來輕輕攪拌加速溶解"] }, hint: "看看每樣器材的設計形狀：尖頭橡皮頭的是滴管，細長玻璃棒用來攪拌！", exp: "認識基本科學器材：滴管取少量液體、燒杯盛裝溶液、放大鏡觀察細節、玻璃棒攪拌。" },
+              { type: "FILL", q: "【實驗善後解密】完成廚房裡的秘密單元所有實驗後，除了將器材清洗晾乾外，一定要用肥皂徹底清洗「○○」才能離開教室！（請輸入 2 個中文字）", ansList: ["雙手"], hint: "操作實驗器材時直接接觸物品的身體部位！", exp: "實驗結束後務必用肥皂洗淨雙手，避免殘留化學物質誤食。" }
             ]
           }
         ]
@@ -553,8 +605,10 @@
         unit: "有趣的聲光現象",
         icon: "☀️",
         color: "#f59e0b",
+        blimpColor: 0xf97316,
         terrain: "plateau",
         weather: "sunny",
+        pos: { x: 0, z: 0 },
         landmarks: [
           {
             id: 1, name: "振動共鳴谷", icon: "🥁",
@@ -610,8 +664,10 @@
         unit: "好玩的電路",
         icon: "🧲",
         color: "#8b5cf6",
+        blimpColor: 0x8b5cf6,
         terrain: "crystal",
         weather: "storm",
+        pos: { x: -42, z: -12 },
         landmarks: [
           {
             id: 1, name: "通路發光港", icon: "💡",
@@ -665,16 +721,19 @@
     // ==========================================
     // 2. 全域狀態與本地儲存
     // ==========================================
-    let islandsData = JSON.parse(localStorage.getItem("sci3d_islands_v2")) || JSON.parse(JSON.stringify(DEFAULT_ISLANDS));
-    let currentIslandIdx = 0;
-    let playerState = JSON.parse(localStorage.getItem("sci3d_player_v2")) || {
+    let islandsData = JSON.parse(localStorage.getItem("sci3d_islands_v3")) || JSON.parse(JSON.stringify(DEFAULT_ISLANDS));
+    let currentIslandIdx = 2; // 預設聚焦在四上聲光奇幻島（並可一眼看見周圍所有島嶼與飛船看板）
+    if (currentIslandIdx >= islandsData.length) currentIslandIdx = 0;
+
+    let playerState = JSON.parse(localStorage.getItem("sci3d_player_v3")) || {
       name: "科學探險家",
+      avatar: "🧑‍🚀",
       score: 0,
-      stamps: {} // { "air_island_1": true, ... }
+      stamps: {},
+      chests: {}
     };
 
-    // Firebase 狀態
-    let embeddedFirebaseConfig = null; // 匯出綁定 HTML 時會寫入此處
+    let embeddedFirebaseConfig = null;
     let firebaseApp = null;
     let db = null;
     let isCloudConnected = false;
@@ -688,44 +747,70 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem("sci3d_islands_v2", JSON.stringify(islandsData));
-      localStorage.setItem("sci3d_player_v2", JSON.stringify(playerState));
+      localStorage.setItem("sci3d_islands_v3", JSON.stringify(islandsData));
+      localStorage.setItem("sci3d_player_v3", JSON.stringify(playerState));
     }
 
     // ==========================================
-    // 3. Firebase 雲端即時同步系統
+    // 3. Web Audio 雷聲與音效合成器
+    // ==========================================
+    let audioCtx = null;
+    function playThunderSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const duration = 1.4;
+        const bufferSize = audioCtx.sampleRate * duration;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.45));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(180, audioCtx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(45, audioCtx.currentTime + duration);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // 4. Firebase 雲端多人即時同步
     // ==========================================
     function initFirebase(configObj) {
       if (!configObj || !configObj.databaseURL) return;
       try {
-        if (!firebaseApp) {
-          firebaseApp = firebase.initializeApp(configObj);
-        }
+        if (!firebaseApp) firebaseApp = firebase.initializeApp(configObj);
         db = firebase.database();
         db.ref(".info/connected").on("value", (snap) => {
           isCloudConnected = !!snap.val();
-          const el = document.getElementById("sync-status");
-          if (isCloudConnected) {
-            el.innerHTML = "🟢 Firebase 雲端多人同步中";
-            el.style.borderColor = "#10b981";
-          } else {
-            el.innerHTML = "🟡 雲端連線重試中...";
+          const dot = document.getElementById("sync-dot");
+          if (dot) {
+            dot.classList.toggle("online", isCloudConnected);
+            dot.title = isCloudConnected ? "🟢 Firebase 雲端即時連線中" : "🟡 離線模式";
           }
         });
 
-        // 監聽雲端島嶼更新
         db.ref("sci3d/islands").on("value", (snap) => {
           const val = snap.val();
           if (val && Array.isArray(val) && val.length > 0) {
             islandsData = val;
             if (currentIslandIdx >= islandsData.length) currentIslandIdx = 0;
             saveLocalState();
-            renderIslandSwitcher();
-            renderLandmarkDock();
-            build3DIsland(islandsData[currentIslandIdx]);
-            renderAdminIslandsList();
+            renderAllUI();
+            rebuildAll3DIslands();
           } else if (isCloudConnected) {
-            // 雲端尚無資料時主動寫入預設四島
             db.ref("sci3d/islands").set(islandsData);
           }
         });
@@ -747,6 +832,7 @@
         const safeKey = playerState.name.replace(/[.#$\[\]\/]/g, "_") || "student";
         db.ref("sci3d/scores/" + safeKey).set({
           name: playerState.name,
+          avatar: playerState.avatar || "🧑‍🚀",
           score: playerState.score,
           stampsCount: Object.keys(playerState.stamps).length,
           updatedAt: Date.now()
@@ -755,266 +841,434 @@
     }
 
     // ==========================================
-    // 4. Three.js 3D 場景、多變地形與動態氣候系統
+    // 5. Three.js 多島嶼同屏 3D 世界 + 飛船看板 + 5種地形 + 5種動態氣候
     // ==========================================
-    let scene, camera, renderer, islandGroup, waterMesh, ambientLight, dirLight, lightningLight;
+    let scene, camera, renderer, worldGroup, ambientLight, dirLight, lightningLight;
     let weatherParticles = null;
     let windmillBlades = [];
-    let floatingCrystals = [];
-    let landmarkMeshes = [];
+    let floatingObjects = [];
+    let interactiveTargets = []; // 3D 地標、寶箱、飛船看板點擊偵測
     let raycaster = new THREE.Raycaster();
     let mouse = new THREE.Vector2();
-    let camAngle = 0.6;
-    let isDragging = false, prevMouseX = 0;
+
+    // 攝影機軌道參數（平滑飛越切換島嶼）
+    let camTarget = new THREE.Vector3(0, 2, 0);
+    let camDesiredTarget = new THREE.Vector3(0, 2, 0);
+    let camAzimuth = 0.0;
+    let camDistance = 30;
+    let isDragging = false, prevMouseX = 0, downX = 0, downY = 0;
 
     const WEATHER_CONFIGS = {
-      sunny:  { label: "☀️ 氣候：晴朗微風", sky: 0x38bdf8, fog: 0x7dd3fc, amb: 0xffffff, ambInt: 0.78, dir: 0xfffbeb, dirInt: 1.15, particle: "none" },
-      sunset: { label: "🌅 氣候：夕陽晚霞", sky: 0xf97316, fog: 0xfdba74, amb: 0xffedd5, ambInt: 0.72, dir: 0xfb923c, dirInt: 1.25, particle: "none" },
-      storm:  { label: "⛈️ 氣候：雷雨閃電", sky: 0x1e293b, fog: 0x334155, amb: 0x94a3b8, ambInt: 0.55, dir: 0x60a5fa, dirInt: 0.75, particle: "rain" },
-      snow:   { label: "❄️ 氣候：飄雪極光", sky: 0x0f172a, fog: 0x1e3a8a, amb: 0xe0f2fe, ambInt: 0.80, dir: 0xbae6fd, dirInt: 0.90, particle: "snow" },
-      aurora: { label: "🌌 氣候：極光星夜", sky: 0x090d16, fog: 0x1e1b4b, amb: 0xa7f3d0, ambInt: 0.65, dir: 0x34d399, dirInt: 0.95, particle: "sparkle" }
+      sunny:  { label: "☀️ 晴朗微風", sky: 0x38bdf8, fog: 0x7dd3fc, amb: 0xffffff, ambInt: 0.85, dir: 0xfffbeb, dirInt: 1.15, particle: "none" },
+      sunset: { label: "🌅 夕陽晚霞", sky: 0xfb923c, fog: 0xfdba74, amb: 0xffedd5, ambInt: 0.78, dir: 0xf97316, dirInt: 1.25, particle: "none" },
+      storm:  { label: "⛈️ 雷雨閃電", sky: 0x1e293b, fog: 0x334155, amb: 0x94a3b8, ambInt: 0.60, dir: 0x60a5fa, dirInt: 0.75, particle: "rain" },
+      snow:   { label: "❄️ 飄雪極光", sky: 0x0f172a, fog: 0x1e3a8a, amb: 0xe0f2fe, ambInt: 0.82, dir: 0xbae6fd, dirInt: 0.90, particle: "snow" },
+      aurora: { label: "🌌 極光星夜", sky: 0x090d16, fog: 0x1e1b4b, amb: 0xa7f3d0, ambInt: 0.68, dir: 0x34d399, dirInt: 0.95, particle: "sparkle" }
     };
     const WEATHER_KEYS = Object.keys(WEATHER_CONFIGS);
     let currentWeather = "sunny";
     let autoWeatherTimer = null;
 
+    // 繪製高解析空中飛船年級名稱看板 Texture（還原截圖飛船白底橘邊懸掛牌）
+    function createBlimpSignTexture(island) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 512;
+      canvas.height = 180;
+      const ctx = canvas.getContext("2d");
+
+      // 懸掛繩
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(110, 0); ctx.lineTo(110, 36);
+      ctx.moveTo(402, 0); ctx.lineTo(402, 36);
+      ctx.stroke();
+
+      // 外框卡片
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = island.color || "#f97316";
+      ctx.lineWidth = 10;
+      roundRect(ctx, 20, 32, 472, 136, 26);
+      ctx.fill();
+      ctx.stroke();
+
+      // 年級膠囊標籤
+      ctx.fillStyle = island.color || "#ea580c";
+      roundRect(ctx, 166, 16, 180, 36, 18);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 20px 'Microsoft JhengHei', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🎓 " + (island.grade || "自然科"), 256, 41);
+
+      // 島嶼大標題
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "900 38px 'Microsoft JhengHei', sans-serif";
+      ctx.fillText(`${island.icon || "🏝️"} ${island.name}`, 256, 118);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
     function init3DScene() {
       const container = document.getElementById("canvas-container");
       scene = new THREE.Scene();
       scene.background = new THREE.Color(0x38bdf8);
-      scene.fog = new THREE.FogExp2(0x7dd3fc, 0.012);
+      scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0065);
 
-      camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 300);
-      camera.position.set(0, 18, 28);
-      camera.lookAt(0, 2, 0);
+      camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 400);
+      camera.position.set(0, 17, 30);
 
       renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
       container.appendChild(renderer.domElement);
 
-      ambientLight = new THREE.AmbientLight(0xffffff, 0.78);
+      ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
       scene.add(ambientLight);
 
       dirLight = new THREE.DirectionalLight(0xfffbeb, 1.15);
-      dirLight.position.set(18, 30, 15);
-      dirLight.castShadow = true;
+      dirLight.position.set(25, 45, 25);
       scene.add(dirLight);
 
-      lightningLight = new THREE.PointLight(0xe0f2fe, 0, 80);
-      lightningLight.position.set(0, 25, 0);
+      lightningLight = new THREE.PointLight(0xe0f2fe, 0, 150);
+      lightningLight.position.set(0, 35, 0);
       scene.add(lightningLight);
 
-      // Ocean
-      const waterGeo = new THREE.CircleGeometry(140, 48);
-      const waterMat = new THREE.MeshPhongMaterial({
-        color: 0x0284c7, shininess: 90, transparent: true, opacity: 0.92
-      });
-      waterMesh = new THREE.Mesh(waterGeo, waterMat);
-      waterMesh.rotation.x = -Math.PI / 2;
-      waterMesh.position.y = -0.3;
-      scene.add(waterMesh);
+      // 碧藍海面
+      const waterGeo = new THREE.PlaneGeometry(500, 500);
+      const waterMat = new THREE.MeshPhongMaterial({ color: 0x22d3ee, shininess: 80 });
+      const water = new THREE.Mesh(waterGeo, waterMat);
+      water.rotation.x = -Math.PI / 2;
+      water.position.y = -0.3;
+      scene.add(water);
 
-      islandGroup = new THREE.Group();
-      scene.add(islandGroup);
+      // 裝飾雲朵
+      for (let c = 0; c < 14; c++) {
+        const cloud = new THREE.Group();
+        const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+        for (let p = 0; p < 3; p++) {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(2.2 - p * 0.3, 12, 12), mat);
+          puff.position.set((p - 1) * 2.1, (p % 2) * 0.6, 0);
+          cloud.add(puff);
+        }
+        cloud.position.set((Math.random() - 0.5) * 160, 22 + Math.random() * 8, (Math.random() - 0.5) * 160);
+        scene.add(cloud);
+      }
 
-      // Mouse / Touch Controls
-      renderer.domElement.addEventListener("pointerdown", (e) => {
+      worldGroup = new THREE.Group();
+      scene.add(worldGroup);
+
+      // 滑鼠與觸控操作
+      const dom = renderer.domElement;
+      dom.addEventListener("pointerdown", (e) => {
         isDragging = true;
+        prevMouseX = e.clientX;
+        downX = e.clientX;
+        downY = e.clientY;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!isDragging) return;
+        camAzimuth -= (e.clientX - prevMouseX) * 0.007;
         prevMouseX = e.clientX;
       });
       window.addEventListener("pointerup", (e) => {
-        if (isDragging && Math.abs(e.clientX - prevMouseX) < 6) {
+        if (isDragging && Math.hypot(e.clientX - downX, e.clientY - downY) < 6) {
           handleCanvasClick(e);
         }
         isDragging = false;
       });
-      window.addEventListener("pointermove", (e) => {
-        if (!isDragging) return;
-        const dx = e.clientX - prevMouseX;
-        camAngle -= dx * 0.008;
-        prevMouseX = e.clientX;
-      });
+      dom.addEventListener("wheel", (e) => {
+        camDistance = Math.max(18, Math.min(55, camDistance + e.deltaY * 0.02));
+      }, { passive: true });
+
       window.addEventListener("resize", () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
-      build3DIsland(islandsData[currentIslandIdx]);
+      rebuildAll3DIslands();
+      focusIslandCamera(currentIslandIdx, true);
       startAutoWeatherCycle();
       animate();
     }
 
-    function build3DIsland(island) {
-      while (islandGroup.children.length > 0) {
-        islandGroup.remove(islandGroup.children[0]);
+    function getIslandPosition(isl, idx) {
+      if (isl.pos && typeof isl.pos.x === "number") return isl.pos;
+      const preset = [
+        { x: 0, z: -38 },
+        { x: 42, z: -12 },
+        { x: 0, z: 0 },
+        { x: -42, z: -12 },
+        { x: 0, z: 38 },
+        { x: 42, z: 26 }
+      ];
+      return preset[idx % preset.length];
+    }
+
+    function rebuildAll3DIslands() {
+      while (worldGroup.children.length > 0) {
+        worldGroup.remove(worldGroup.children[0]);
       }
       windmillBlades = [];
-      floatingCrystals = [];
-      landmarkMeshes = [];
+      floatingObjects = [];
+      interactiveTargets = [];
 
-      const terrain = island.terrain || "atoll";
-      const mainColor = new THREE.Color(island.color || "#10b981");
+      islandsData.forEach((isl, islIdx) => {
+        const pos = getIslandPosition(isl, islIdx);
+        const group = new THREE.Group();
+        group.position.set(pos.x, 0, pos.z);
+        worldGroup.add(group);
 
-      // Sand / Base Ring
-      const baseGeo = new THREE.CylinderGeometry(12.5, 14.5, 1.4, 32);
-      const baseMat = new THREE.MeshLambertMaterial({ color: terrain === "glacier" ? 0xe0f2fe : 0xfde68a });
-      const baseMesh = new THREE.Mesh(baseGeo, baseMat);
-      baseMesh.position.y = 0.2;
-      islandGroup.add(baseMesh);
+        const terrain = isl.terrain || "atoll";
+        const mainColor = new THREE.Color(isl.color || "#0ea5e9");
 
-      if (terrain === "volcano") {
-        // 雙峰火山地形
-        const peak1 = new THREE.Mesh(new THREE.ConeGeometry(7.5, 8.5, 16), new THREE.MeshLambertMaterial({ color: 0x7c2d12 }));
-        peak1.position.set(-2.5, 4.5, -1.5);
-        islandGroup.add(peak1);
+        // 淺水浪花圈 + 沙灘底座
+        const foam = new THREE.Mesh(
+          new THREE.CylinderGeometry(14.5, 15.2, 0.25, 32),
+          new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.7 })
+        );
+        foam.position.y = -0.15;
+        group.add(foam);
 
-        const lavaCap = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.2, 0.8, 16), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
-        lavaCap.position.set(-2.5, 8.6, -1.5);
-        islandGroup.add(lavaCap);
+        const sand = new THREE.Mesh(
+          new THREE.CylinderGeometry(12.8, 14.0, 1.1, 32),
+          new THREE.MeshLambertMaterial({ color: terrain === "glacier" ? 0xf0f9ff : 0xfde68a })
+        );
+        sand.position.y = 0.25;
+        group.add(sand);
 
-        const peak2 = new THREE.Mesh(new THREE.ConeGeometry(5.5, 6.2, 14), new THREE.MeshLambertMaterial({ color: 0x9a3412 }));
-        peak2.position.set(4.2, 3.3, 2.2);
-        islandGroup.add(peak2);
-      } else if (terrain === "plateau") {
-        // 階梯陽光高原地形
-        for (let tier = 0; tier < 3; tier++) {
-          const r = 10.5 - tier * 2.6;
-          const h = 1.6;
-          const cyl = new THREE.Mesh(
-            new THREE.CylinderGeometry(r * 0.92, r, h, 8),
-            new THREE.MeshLambertMaterial({ color: tier === 2 ? 0xf59e0b : 0x10b981 })
+        // 5 種多變 3D 地形模型
+        if (terrain === "volcano") {
+          // 雙峰火山島
+          const v1 = new THREE.Mesh(new THREE.ConeGeometry(6.8, 7.5, 16), new THREE.MeshLambertMaterial({ color: 0x9a3412 }));
+          v1.position.set(-2.2, 4.2, -1.2);
+          group.add(v1);
+          const lava = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.0, 0.7, 16), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+          lava.position.set(-2.2, 7.8, -1.2);
+          group.add(lava);
+
+          const v2 = new THREE.Mesh(new THREE.ConeGeometry(4.8, 5.4, 14), new THREE.MeshLambertMaterial({ color: 0xb45309 }));
+          v2.position.set(3.8, 3.1, 2.0);
+          group.add(v2);
+        } else if (terrain === "plateau") {
+          // 階梯陽光高原（中央橘金台地＋寶箱）
+          const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 11.4, 1.3, 24), new THREE.MeshLambertMaterial({ color: 0x86efac }));
+          tier1.position.y = 1.1;
+          group.add(tier1);
+          const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 6.2, 1.8, 20), new THREE.MeshLambertMaterial({ color: 0xf97316 }));
+          tier2.position.y = 2.4;
+          group.add(tier2);
+        } else if (terrain === "crystal") {
+          // 浮空紫晶群島
+          const baseCrystal = new THREE.Mesh(new THREE.CylinderGeometry(9.6, 6.2, 2.2, 12), new THREE.MeshLambertMaterial({ color: 0x6d28d9 }));
+          baseCrystal.position.y = 1.4;
+          group.add(baseCrystal);
+
+          for (let k = 0; k < 4; k++) {
+            const ang = (k / 4) * Math.PI * 2 + 0.4;
+            const rock = new THREE.Mesh(new THREE.ConeGeometry(2.0, 2.8, 7), new THREE.MeshLambertMaterial({ color: 0x7c3aed }));
+            rock.rotation.x = Math.PI;
+            rock.position.set(Math.cos(ang) * 14.5, 4.2, Math.sin(ang) * 14.5);
+            group.add(rock);
+
+            const gem = new THREE.Mesh(new THREE.OctahedronGeometry(1.0, 0), new THREE.MeshPhongMaterial({ color: 0xddd6fe, emissive: 0x7c3aed }));
+            gem.position.set(Math.cos(ang) * 14.5, 6.6, Math.sin(ang) * 14.5);
+            group.add(gem);
+            floatingObjects.push(gem);
+          }
+        } else if (terrain === "glacier") {
+          // 極地冰川峰
+          const ice = new THREE.Mesh(new THREE.ConeGeometry(7.8, 7.2, 7), new THREE.MeshPhongMaterial({ color: 0xbae6fd, shininess: 90 }));
+          ice.position.y = 4.0;
+          group.add(ice);
+        } else {
+          // atoll: 環礁風車海灣
+          const greenHill = new THREE.Mesh(new THREE.CylinderGeometry(10.2, 11.2, 1.4, 28), new THREE.MeshLambertMaterial({ color: 0x4ade80 }));
+          greenHill.position.y = 1.1;
+          group.add(greenHill);
+
+          const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.95, 4.2, 12), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+          tower.position.set(-2.5, 3.6, -2.5);
+          group.add(tower);
+
+          const blades = new THREE.Group();
+          blades.position.set(-2.5, 5.2, -1.8);
+          for (let b = 0; b < 4; b++) {
+            const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.2, 0.08), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
+            blade.position.y = 1.0;
+            const p = new THREE.Group();
+            p.rotation.z = (b * Math.PI) / 2;
+            p.add(blade);
+            blades.add(p);
+          }
+          group.add(blades);
+          windmillBlades.push(blades);
+        }
+
+        // 裝飾低多邊形彩樹（還原截圖視覺風格）
+        const treeColors = [0xf97316, 0xeab308, 0x22c55e, 0x38bdf8];
+        for (let tr = 0; tr < 6; tr++) {
+          const tang = (tr / 6) * Math.PI * 2 + 0.35;
+          const tx = Math.cos(tang) * 10.6;
+          const tz = Math.sin(tang) * 10.6;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.2, 8), new THREE.MeshLambertMaterial({ color: 0x92400e }));
+          trunk.position.set(tx, 1.2, tz);
+          group.add(trunk);
+
+          const crown = new THREE.Mesh(
+            new THREE.ConeGeometry(1.15, 2.5, 8),
+            new THREE.MeshLambertMaterial({ color: terrain === "glacier" ? 0xe0f2fe : treeColors[tr % treeColors.length] })
           );
-          cyl.position.y = 1.2 + tier * 1.5;
-          islandGroup.add(cyl);
+          crown.position.set(tx, 2.8, tz);
+          group.add(crown);
         }
-        // 中央陽光方尖碑
-        const obelisk = new THREE.Mesh(new THREE.OctahedronGeometry(1.8, 0), new THREE.MeshPhongMaterial({ color: 0xfde047, emissive: 0xd97706 }));
-        obelisk.position.y = 6.8;
-        islandGroup.add(obelisk);
-        floatingCrystals.push(obelisk);
-      } else if (terrain === "crystal") {
-        // 浮空紫晶群島地形
-        const core = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 5.5, 3.2, 12), new THREE.MeshLambertMaterial({ color: 0x4c1d95 }));
-        core.position.y = 1.8;
-        islandGroup.add(core);
 
-        // 周圍浮空小島與發光紫晶
-        for (let i = 0; i < 4; i++) {
-          const ang = (i / 4) * Math.PI * 2;
-          const sub = new THREE.Mesh(new THREE.ConeGeometry(2.2, 3.2, 7), new THREE.MeshLambertMaterial({ color: 0x6d28d9 }));
-          sub.rotation.x = Math.PI;
-          sub.position.set(Math.cos(ang) * 14.5, 4.5 + (i % 2), Math.sin(ang) * 14.5);
-          islandGroup.add(sub);
-
-          const cry = new THREE.Mesh(new THREE.OctahedronGeometry(1.1, 0), new THREE.MeshPhongMaterial({ color: 0xc4b5fd, emissive: 0x7c3aed }));
-          cry.position.set(Math.cos(ang) * 14.5, 7.2 + (i % 2), Math.sin(ang) * 14.5);
-          islandGroup.add(cry);
-          floatingCrystals.push(cry);
-        }
-      } else if (terrain === "glacier") {
-        // 極地冰川峰地形
-        const iceMain = new THREE.Mesh(new THREE.ConeGeometry(8.5, 8.0, 7), new THREE.MeshPhongMaterial({ color: 0xbae6fd, shininess: 100 }));
-        iceMain.position.set(0, 4.2, 0);
-        islandGroup.add(iceMain);
-      } else {
-        // atoll: 環礁風車海灣地形
-        const hill = new THREE.Mesh(new THREE.CylinderGeometry(9.8, 11.2, 2.2, 28), new THREE.MeshLambertMaterial({ color: 0x22c55e }));
-        hill.position.y = 1.4;
-        islandGroup.add(hill);
-
-        // 旋轉風車塔
-        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.0, 4.5, 12), new THREE.MeshLambertMaterial({ color: 0xf8fafc }));
-        tower.position.set(0, 4.4, 0);
-        islandGroup.add(tower);
-
-        const bladeGroup = new THREE.Group();
-        bladeGroup.position.set(0, 6.2, 0.8);
-        for (let b = 0; b < 4; b++) {
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.35, 2.4, 0.08), new THREE.MeshLambertMaterial({ color: 0xef4444 }));
-          blade.position.y = 1.1;
-          const pivot = new THREE.Group();
-          pivot.rotation.z = (b * Math.PI) / 2;
-          pivot.add(blade);
-          bladeGroup.add(pivot);
-        }
-        islandGroup.add(bladeGroup);
-        windmillBlades.push(bladeGroup);
-      }
-
-      // 放置 5 座互動地標燈塔
-      const lms = island.landmarks || [];
-      lms.forEach((lm, idx) => {
-        const angle = (idx / lms.length) * Math.PI * 2 - Math.PI / 2;
-        const radius = 8.2;
-        const lx = Math.cos(angle) * radius;
-        const lz = Math.sin(angle) * radius;
-        const stampKey = `${island.id}_${lm.id}`;
-        const isCleared = !!playerState.stamps[stampKey];
-
-        const beacon = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.85, 1.15, 2.4, 16),
-          new THREE.MeshPhongMaterial({ color: isCleared ? 0x10b981 : mainColor })
+        // 中央島嶼榮譽寶箱
+        const chestOpened = !!playerState.chests[isl.id];
+        const chest = new THREE.Mesh(
+          new THREE.BoxGeometry(1.5, 1.1, 1.1),
+          new THREE.MeshPhongMaterial({ color: chestOpened ? 0x10b981 : 0xd97706 })
         );
-        beacon.position.set(lx, 2.6, lz);
-        beacon.userData = { landmarkIndex: idx };
-        islandGroup.add(beacon);
-        landmarkMeshes.push(beacon);
+        chest.position.set(0, terrain === "plateau" ? 3.8 : 2.3, 0);
+        chest.userData = { action: "chest", islandIdx: islIdx };
+        group.add(chest);
+        interactiveTargets.push(chest);
 
-        const orb = new THREE.Mesh(
-          new THREE.SphereGeometry(0.75, 16, 16),
-          new THREE.MeshPhongMaterial({
-            color: isCleared ? 0x34d399 : 0xfde047,
-            emissive: isCleared ? 0x059669 : 0xd97706
-          })
+        // 5 座互動地標幾何建築 + 光環
+        const lms = isl.landmarks || [];
+        lms.forEach((lm, lmIdx) => {
+          const ang = (lmIdx / lms.length) * Math.PI * 2 - Math.PI / 2;
+          const rx = Math.cos(ang) * 7.8;
+          const rz = Math.sin(ang) * 7.8;
+          const isCleared = !!playerState.stamps[`${isl.id}_${lm.id}`];
+
+          const geoList = [
+            new THREE.OctahedronGeometry(1.15, 0),
+            new THREE.BoxGeometry(1.5, 1.5, 1.5),
+            new THREE.TorusKnotGeometry(0.85, 0.28, 32, 8),
+            new THREE.ConeGeometry(1.1, 2.0, 6),
+            new THREE.DodecahedronGeometry(1.1, 0)
+          ];
+          const mesh = new THREE.Mesh(
+            geoList[lmIdx % geoList.length],
+            new THREE.MeshPhongMaterial({
+              color: isCleared ? 0x10b981 : mainColor,
+              emissive: isCleared ? 0x059669 : 0x000000,
+              emissiveIntensity: 0.35
+            })
+          );
+          mesh.position.set(rx, 2.8, rz);
+          mesh.userData = { action: "landmark", islandIdx: islIdx, landmarkIdx: lmIdx };
+          group.add(mesh);
+          interactiveTargets.push(mesh);
+          floatingObjects.push(mesh);
+
+          // 頭頂光環
+          const halo = new THREE.Mesh(
+            new THREE.TorusGeometry(0.85, 0.1, 8, 24),
+            new THREE.MeshBasicMaterial({ color: isCleared ? 0x34d399 : 0xfde047 })
+          );
+          halo.rotation.x = Math.PI / 2;
+          halo.position.set(rx, 4.6, rz);
+          group.add(halo);
+        });
+
+        // 空中飛船與年級名稱看板（點擊可直接航行至此島！）
+        const blimpGroup = new THREE.Group();
+        blimpGroup.position.set(0, 12.2, 0);
+
+        const hull = new THREE.Mesh(
+          new THREE.SphereGeometry(2.6, 20, 16),
+          new THREE.MeshPhongMaterial({ color: isl.blimpColor || mainColor })
         );
-        orb.position.set(lx, 4.4, lz);
-        orb.userData = { landmarkIndex: idx };
-        islandGroup.add(orb);
-        landmarkMeshes.push(orb);
-        floatingCrystals.push(orb);
+        hull.scale.set(2.1, 0.85, 0.85);
+        hull.userData = { action: "switch_island", islandIdx: islIdx };
+        blimpGroup.add(hull);
+        interactiveTargets.push(hull);
+
+        const stripe = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.26, 2.26, 0.9, 20),
+          new THREE.MeshBasicMaterial({ color: 0xfde047 })
+        );
+        stripe.rotation.z = Math.PI / 2;
+        blimpGroup.add(stripe);
+
+        const signTex = createBlimpSignTexture(isl);
+        const signMat = new THREE.SpriteMaterial({ map: signTex, transparent: true });
+        const signSprite = new THREE.Sprite(signMat);
+        signSprite.scale.set(10.5, 3.7, 1);
+        signSprite.position.set(0, -3.5, 0);
+        signSprite.userData = { action: "switch_island", islandIdx: islIdx };
+        blimpGroup.add(signSprite);
+        interactiveTargets.push(signSprite);
+
+        group.add(blimpGroup);
+        floatingObjects.push(blimpGroup);
       });
+    }
 
-      // 自動套用該島嶼預設氣候
-      applyWeather(island.weather || "sunny", true);
+    function focusIslandCamera(idx, instant = false) {
+      const isl = islandsData[idx];
+      if (!isl) return;
+      const pos = getIslandPosition(isl, idx);
+      camDesiredTarget.set(pos.x, 3.2, pos.z);
+      if (instant) camTarget.copy(camDesiredTarget);
+      applyWeather(isl.weather || "sunny", true);
+    }
+
+    function resetCameraView() {
+      camAzimuth = 0;
+      camDistance = 30;
+      focusIslandCamera(currentIslandIdx, false);
+      showToast("🎥 已重置為島嶼正面最佳視角");
     }
 
     function applyWeather(weatherKey, isAuto = false) {
       const cfg = WEATHER_CONFIGS[weatherKey] || WEATHER_CONFIGS.sunny;
       currentWeather = weatherKey;
       scene.background = new THREE.Color(cfg.sky);
-      scene.fog = new THREE.FogExp2(cfg.fog, 0.014);
+      scene.fog = new THREE.FogExp2(cfg.fog, 0.0068);
       ambientLight.color = new THREE.Color(cfg.amb);
       ambientLight.intensity = cfg.ambInt;
       dirLight.color = new THREE.Color(cfg.dir);
       dirLight.intensity = cfg.dirInt;
 
       const btn = document.getElementById("btn-weather-toggle");
-      if (btn) btn.textContent = cfg.label + (isAuto ? " (自動)" : "");
+      if (btn) btn.textContent = cfg.label;
 
-      // 清除舊天氣粒子
       if (weatherParticles) {
         scene.remove(weatherParticles);
         weatherParticles = null;
       }
 
       if (cfg.particle !== "none") {
-        const count = cfg.particle === "rain" ? 700 : 450;
+        const count = cfg.particle === "rain" ? 900 : 550;
         const geo = new THREE.BufferGeometry();
         const positions = new Float32Array(count * 3);
         for (let i = 0; i < count; i++) {
-          positions[i * 3] = (Math.random() - 0.5) * 60;
-          positions[i * 3 + 1] = Math.random() * 35;
-          positions[i * 3 + 2] = (Math.random() - 0.5) * 60;
+          positions[i * 3] = (Math.random() - 0.5) * 140;
+          positions[i * 3 + 1] = Math.random() * 45;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 140;
         }
         geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
         const mat = new THREE.PointsMaterial({
-          color: cfg.particle === "rain" ? 0x93c5fd : (cfg.particle === "snow" ? 0xffffff : 0x6ee7b7),
-          size: cfg.particle === "rain" ? 0.25 : 0.42,
+          color: cfg.particle === "rain" ? 0xbae6fd : (cfg.particle === "snow" ? 0xffffff : 0x6ee7b7),
+          size: cfg.particle === "rain" ? 0.3 : 0.52,
           transparent: true,
-          opacity: 0.85
+          opacity: 0.9
         });
         weatherParticles = new THREE.Points(geo, mat);
         weatherParticles.userData = { type: cfg.particle };
@@ -1026,7 +1280,8 @@
       const idx = WEATHER_KEYS.indexOf(currentWeather);
       const nextKey = WEATHER_KEYS[(idx + 1) % WEATHER_KEYS.length];
       applyWeather(nextKey, false);
-      showToast(`已手動切換氣候為：${WEATHER_CONFIGS[nextKey].label}`);
+      if (nextKey === "storm") playThunderSound();
+      showToast(`🌤️ 已手動切換氣候為：${WEATHER_CONFIGS[nextKey].label}`);
     }
 
     function startAutoWeatherCycle() {
@@ -1034,17 +1289,25 @@
       autoWeatherTimer = setInterval(() => {
         const randKey = WEATHER_KEYS[Math.floor(Math.random() * WEATHER_KEYS.length)];
         applyWeather(randKey, true);
-      }, 45000); // 每 45 秒自動變換氣候
+      }, 45000);
     }
 
     function handleCanvasClick(event) {
       mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
-      const hits = raycaster.intersectObjects(landmarkMeshes);
+      const hits = raycaster.intersectObjects(interactiveTargets);
       if (hits.length > 0) {
-        const lmIdx = hits[0].object.userData.landmarkIndex;
-        if (typeof lmIdx === "number") openLandmarkQuiz(lmIdx);
+        const data = hits[0].object.userData;
+        if (data.action === "switch_island") {
+          switchIsland(data.islandIdx);
+        } else if (data.action === "landmark") {
+          if (data.islandIdx !== currentIslandIdx) switchIsland(data.islandIdx);
+          openLandmarkQuiz(data.landmarkIdx);
+        } else if (data.action === "chest") {
+          if (data.islandIdx !== currentIslandIdx) switchIsland(data.islandIdx);
+          openIslandChest();
+        }
       }
     }
 
@@ -1052,103 +1315,138 @@
       requestAnimationFrame(animate);
       const t = Date.now() * 0.001;
 
-      // 攝影機平滑環繞
-      camAngle += 0.0015;
-      camera.position.x = Math.sin(camAngle) * 26;
-      camera.position.z = Math.cos(camAngle) * 26;
-      camera.lookAt(0, 2.5, 0);
+      // 平滑追蹤目標島嶼
+      camTarget.lerp(camDesiredTarget, 0.08);
+      camera.position.x = camTarget.x + Math.sin(camAzimuth) * camDistance;
+      camera.position.z = camTarget.z + Math.cos(camAzimuth) * camDistance;
+      camera.position.y = 16.5;
+      camera.lookAt(camTarget);
 
-      // 風車葉片與水晶動畫
       windmillBlades.forEach((b) => { b.rotation.z += currentWeather === "storm" ? 0.09 : 0.03; });
-      floatingCrystals.forEach((c, idx) => {
-        c.rotation.y += 0.02;
-        c.position.y += Math.sin(t * 2.5 + idx) * 0.006;
+      floatingObjects.forEach((obj, i) => {
+        if (obj.type === "Mesh") obj.rotation.y += 0.015;
+        obj.position.y += Math.sin(t * 2.2 + i) * 0.004;
       });
 
-      // 天氣粒子動態
       if (weatherParticles) {
         const pos = weatherParticles.geometry.attributes.position.array;
         const pType = weatherParticles.userData.type;
         for (let i = 0; i < pos.length; i += 3) {
           if (pType === "rain") {
-            pos[i + 1] -= 0.65;
-            pos[i] -= 0.12;
+            pos[i + 1] -= 0.75;
+            pos[i] -= 0.14;
           } else if (pType === "snow") {
-            pos[i + 1] -= 0.12;
-            pos[i] += Math.sin(t + i) * 0.03;
+            pos[i + 1] -= 0.14;
+            pos[i] += Math.sin(t + i) * 0.04;
           } else {
-            pos[i + 1] += Math.sin(t * 1.5 + i) * 0.04;
+            pos[i + 1] += Math.sin(t * 1.6 + i) * 0.05;
           }
-          if (pos[i + 1] < 0) pos[i + 1] = 35;
+          if (pos[i + 1] < 0) pos[i + 1] = 45;
         }
         weatherParticles.geometry.attributes.position.needsUpdate = true;
       }
 
-      // 雷雨閃電特效
-      if (currentWeather === "storm" && Math.random() < 0.006) {
-        lightningLight.intensity = 6;
+      // 雷雨閃電光影與雷聲
+      if (currentWeather === "storm" && Math.random() < 0.0045) {
+        lightningLight.intensity = 8;
         const flash = document.getElementById("lightning-flash");
-        flash.style.opacity = "1";
+        flash.style.opacity = "0.75";
+        playThunderSound();
         setTimeout(() => {
           lightningLight.intensity = 0;
           flash.style.opacity = "0";
-        }, 110);
+        }, 120);
       }
 
       renderer.render(scene, camera);
     }
 
     // ==========================================
-    // 5. UI 渲染與島嶼切換
+    // 6. UI 渲染與島嶼航行切換
     // ==========================================
-    function renderHUD() {
-      document.getElementById("player-name-display").textContent = playerState.name;
-      document.getElementById("score-display").textContent = playerState.score;
-      document.getElementById("stamp-count-display").textContent = Object.keys(playerState.stamps).length;
+    function renderAllUI() {
+      renderHUD();
+      renderSailBar();
+      renderLandmarkDock();
     }
 
-    function renderIslandSwitcher() {
-      const bar = document.getElementById("island-bar");
-      bar.innerHTML = "";
+    function renderHUD() {
+      document.getElementById("avatar-icon").textContent = playerState.avatar || "🧑‍🚀";
+      document.getElementById("player-name-display").textContent = playerState.name;
+      document.getElementById("score-display").textContent = playerState.score;
+
+      const curIsl = islandsData[currentIslandIdx];
+      const curStamps = curIsl ? (curIsl.landmarks || []).filter((lm) => playerState.stamps[`${curIsl.id}_${lm.id}`]).length : 0;
+      const totalLms = islandsData.reduce((acc, isl) => acc + (isl.landmarks ? isl.landmarks.length : 0), 0);
+      const totalCollected = Object.keys(playerState.stamps).length;
+
+      document.getElementById("island-stamp-display").textContent = `${curStamps}/${curIsl ? curIsl.landmarks.length : 5}`;
+      document.getElementById("total-stamp-display").textContent = `${totalCollected}/${totalLms}`;
+    }
+
+    function renderSailBar() {
+      const bar = document.getElementById("sail-bar");
+      bar.innerHTML = `<span class="sail-label">⛵ 航行切換：</span>`;
       islandsData.forEach((isl, idx) => {
-        const totalQ = (isl.landmarks || []).reduce((acc, lm) => acc + (lm.questions ? lm.questions.length : 0), 0);
-        const chip = document.createElement("div");
-        chip.className = "island-chip" + (idx === currentIslandIdx ? " active" : "");
-        chip.innerHTML = `
-          <span class="grade-tag">${isl.grade || "自然科"} · ${totalQ}題</span>
-          <span class="island-title">${isl.icon || "🏝️"} ${isl.name}</span>
-        `;
-        chip.onclick = () => switchIsland(idx);
-        bar.appendChild(chip);
+        const btn = document.createElement("button");
+        btn.className = "sail-chip" + (idx === currentIslandIdx ? " active" : "");
+        btn.innerHTML = `${isl.icon || "🏝️"} [${isl.grade}] ${isl.name}`;
+        btn.onclick = () => switchIsland(idx);
+        bar.appendChild(btn);
       });
     }
 
     function switchIsland(idx) {
       currentIslandIdx = idx;
-      renderIslandSwitcher();
-      renderLandmarkDock();
-      build3DIsland(islandsData[currentIslandIdx]);
-      showToast(`⛵ 已航行抵達「${islandsData[idx].name}」（${islandsData[idx].unit}）！`);
+      renderAllUI();
+      focusIslandCamera(idx, false);
+      showToast(`⛵ 已航行抵達【${islandsData[idx].grade}｜${islandsData[idx].name}】！`);
     }
 
     function renderLandmarkDock() {
-      const dock = document.getElementById("landmark-dock");
+      const dock = document.getElementById("bottom-right-dock");
       dock.innerHTML = "";
       const isl = islandsData[currentIslandIdx];
       if (!isl) return;
+
       (isl.landmarks || []).forEach((lm, idx) => {
-        const stampKey = `${isl.id}_${lm.id}`;
-        const cleared = !!playerState.stamps[stampKey];
+        const cleared = !!playerState.stamps[`${isl.id}_${lm.id}`];
         const btn = document.createElement("button");
-        btn.className = "lm-btn" + (cleared ? " cleared" : "");
-        btn.innerHTML = `${lm.icon || "📍"} 第${lm.id}站・${lm.name} (${(lm.questions || []).length}題) ${cleared ? "✅" : ""}`;
+        btn.className = "lm-pill" + (cleared ? " cleared" : "");
+        btn.innerHTML = `${lm.icon || "📍"} ${lm.name} ${cleared ? "✓" : ""}`;
         btn.onclick = () => openLandmarkQuiz(idx);
         dock.appendChild(btn);
       });
+
+      const chestBtn = document.createElement("button");
+      chestBtn.className = "lm-pill chest-btn";
+      chestBtn.innerHTML = `🎁 單元寶箱`;
+      chestBtn.onclick = () => openIslandChest();
+      dock.appendChild(chestBtn);
+    }
+
+    function openIslandChest() {
+      const isl = islandsData[currentIslandIdx];
+      const lms = isl.landmarks || [];
+      const clearedCount = lms.filter((lm) => playerState.stamps[`${isl.id}_${lm.id}`]).length;
+      if (clearedCount < lms.length) {
+        showToast(`🔒 寶箱尚未解鎖！請先收集本島全部 ${lms.length} 枚地標郵票（目前 ${clearedCount}/${lms.length}）`);
+        return;
+      }
+      if (!playerState.chests[isl.id]) {
+        playerState.chests[isl.id] = true;
+        playerState.score += 100;
+        renderHUD();
+        rebuildAll3DIslands();
+        pushScoreToCloud();
+        showToast(`🎊 恭喜開啟「${isl.name}」榮譽寶箱！獲得 +100 星星獎勵！`);
+      } else {
+        showToast(`🏆 你已經領取過「${isl.name}」的寶箱獎勵囉！可至郵票冊查看證書！`);
+      }
     }
 
     // ==========================================
-    // 6. 四種互動闖關題型引擎 (MC / ORDER / GROUP / FILL)
+    // 7. 四種互動闖關題型引擎 (MC / ORDER / GROUP / FILL)
     // ==========================================
     let activeQuiz = {
       lmIndex: 0,
@@ -1156,7 +1454,7 @@
       questions: [],
       selectedMc: null,
       orderState: [],
-      groupAssign: {}, // { itemText: groupName }
+      groupAssign: {},
       selectedChip: null,
       answered: false
     };
@@ -1165,7 +1463,7 @@
       const isl = islandsData[currentIslandIdx];
       const lm = isl.landmarks[lmIdx];
       if (!lm || !lm.questions || lm.questions.length === 0) {
-        showToast("此地標目前尚無題目，請教師從後台匯入題庫！");
+        showToast("此地標目前尚無題目，請教師從後台批次匯入題庫！");
         return;
       }
       activeQuiz.lmIndex = lmIdx;
@@ -1202,32 +1500,25 @@
 
       if (type === "ORDER") {
         badge.textContent = "🔀 步驟排序挑戰（請調整為正確順序）";
-        document.getElementById("btn-submit-answer").style.display = "inline-flex";
-        // 打亂初始順序
         let shuffled = [...qObj.items];
-        if (shuffled.length > 1 && shuffled.join("|") === qObj.items.join("|")) {
-          shuffled.reverse();
-        }
+        if (shuffled.length > 1 && shuffled.join("|") === qObj.items.join("|")) shuffled.reverse();
         activeQuiz.orderState = shuffled;
         renderOrderList();
       } else if (type === "GROUP") {
         badge.textContent = "🗂️ 概念雙箱分類（點選上方項目，再點選對應分類箱）";
-        document.getElementById("btn-submit-answer").style.display = "inline-flex";
         activeQuiz.groupAssign = {};
         renderGroupUI(qObj);
       } else if (type === "FILL") {
         badge.textContent = "🔑 關鍵字填空解密";
-        document.getElementById("btn-submit-answer").style.display = "inline-flex";
         area.innerHTML = `<input type="text" id="fill-answer-input" class="fill-input" placeholder="請在此輸入通關密碼..." onkeydown="if(event.key==='Enter') submitCurrentAnswer()" />`;
       } else {
-        // 單選題點擊選項直接作答
         badge.textContent = "🎯 科學單選挑戰";
         document.getElementById("btn-submit-answer").style.display = "none";
         const labels = ["A", "B", "C", "D"];
         (qObj.options || []).forEach((optText, i) => {
           const btn = document.createElement("button");
           btn.className = "mc-option";
-          btn.innerHTML = `<span style="background:#38bdf8;color:#0f172a;padding:2px 8px;border-radius:6px;">${labels[i]}</span> <span>${optText}</span>`;
+          btn.innerHTML = `<span style="background:#0284c7;color:#fff;padding:2px 9px;border-radius:7px;">${labels[i]}</span> <span>${optText}</span>`;
           btn.onclick = () => {
             if (activeQuiz.answered) return;
             activeQuiz.selectedMc = labels[i];
@@ -1245,7 +1536,7 @@
         const row = document.createElement("div");
         row.className = "order-item";
         row.innerHTML = `
-          <span><strong style="color:#38bdf8;">步驟 ${idx + 1}：</strong>${txt}</span>
+          <span><strong style="color:#0284c7;">步驟 ${idx + 1}：</strong>${txt}</span>
           <div class="order-controls">
             <button onclick="moveOrderItem(${idx}, -1)" ${idx === 0 ? "disabled" : ""}>⬆️</button>
             <button onclick="moveOrderItem(${idx}, 1)" ${idx === activeQuiz.orderState.length - 1 ? "disabled" : ""}>⬇️</button>
@@ -1269,16 +1560,15 @@
       const groupNames = Object.keys(qObj.groups || {});
       const allItems = [];
       groupNames.forEach((g) => (qObj.groups[g] || []).forEach((it) => allItems.push(it)));
-
       const unassigned = allItems.filter((it) => !activeQuiz.groupAssign[it]);
 
-      let html = `<div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">① 點選待分類項目：</div><div class="group-pool">`;
+      let html = `<div style="font-size:12px;color:#475569;font-weight:800;margin-bottom:6px;">① 點選待分類項目：</div><div class="group-pool">`;
       unassigned.forEach((it) => {
         const sel = activeQuiz.selectedChip === it ? " selected" : "";
         html += `<div class="group-chip${sel}" onclick="selectGroupChip('${it.replace(/'/g, "\\'")}')">${it}</div>`;
       });
-      if (unassigned.length === 0) html += `<span style="color:#64748b;font-size:13px;">所有項目皆已放入箱中，請按「送出答案」檢查！</span>`;
-      html += `</div><div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">② 點選目標分類箱放入（點箱內項目可移出）：</div><div class="group-boxes">`;
+      if (unassigned.length === 0) html += `<span style="color:#64748b;font-size:13px;font-weight:800;">所有項目皆已放入箱中，請按「送出答案」檢查！</span>`;
+      html += `</div><div style="font-size:12px;color:#475569;font-weight:800;margin-bottom:6px;">② 點選目標分類箱放入（點箱內項目可移出）：</div><div class="group-boxes">`;
 
       groupNames.forEach((gName) => {
         const assignedHere = allItems.filter((it) => activeQuiz.groupAssign[it] === gName);
@@ -1361,7 +1651,7 @@
 
         fb.className = "feedback-box ok";
         fb.style.display = "block";
-        fb.innerHTML = `🎉 <strong>答對了！獲得 +20 探險積分！</strong><br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`;
+        fb.innerHTML = `🎉 <strong>答對了！獲得 +20 探險星星！</strong><br/>📘 <strong>科學解析：</strong>${qObj.exp || ""}`;
 
         document.getElementById("btn-submit-answer").style.display = "none";
         const nextBtn = document.getElementById("btn-next-question");
@@ -1379,25 +1669,23 @@
         activeQuiz.qIndex++;
         renderCurrentQuestion();
       } else {
-        // 地標通關，頒發郵票
         const isl = islandsData[currentIslandIdx];
         const lm = isl.landmarks[activeQuiz.lmIndex];
         const stampKey = `${isl.id}_${lm.id}`;
         if (!playerState.stamps[stampKey]) {
           playerState.stamps[stampKey] = true;
           playerState.score += 50;
-          showToast(`🎊 恭喜通關「${lm.name}」！獲得紀念郵票與 +50 獎勵分！`);
+          showToast(`🎊 恭喜通關「${lm.name}」！獲得紀念郵票與 +50 獎勵星星！`);
         }
-        renderHUD();
-        renderLandmarkDock();
-        build3DIsland(isl);
+        renderAllUI();
+        rebuildAll3DIslands();
         pushScoreToCloud();
         closeModal("quiz-modal");
       }
     }
 
     // ==========================================
-    // 7. 郵票冊、排行榜與改名
+    // 8. 郵票冊、排行榜與角色設定
     // ==========================================
     function openPassportModal() {
       const box = document.getElementById("passport-content");
@@ -1407,11 +1695,11 @@
         const clearedCount = lms.filter((lm) => playerState.stamps[`${isl.id}_${lm.id}`]).length;
         const isAllCleared = lms.length > 0 && clearedCount === lms.length;
         html += `
-          <div style="background:#0f172a; border:1px solid #334155; border-radius:16px; padding:14px; margin-bottom:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <strong style="font-size:16px; color:#38bdf8;">${isl.icon} ${isl.grade}｜${isl.name}（${isl.unit}）</strong>
-              <span style="font-size:13px; color:${isAllCleared ? "#10b981" : "#fbbf24"};">
-                已收集 ${clearedCount} / ${lms.length} 枚郵票 ${isAllCleared ? "🏆 已獲頒單元證書！" : ""}
+          <div style="background:#f8fafc; border:2px solid #e2e8f0; border-radius:16px; padding:14px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:16px; color:#0284c7;">${isl.icon} ${isl.grade}｜${isl.name}（${isl.unit}）</strong>
+              <span style="font-size:13px; font-weight:800; color:${isAllCleared ? "#059669" : "#d97706"};">
+                已收集 ${clearedCount} / ${lms.length} 枚郵票 ${isAllCleared ? "🏆 已獲頒單元榮譽證書！" : ""}
               </span>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:8px;">
@@ -1419,7 +1707,7 @@
         lms.forEach((lm) => {
           const ok = !!playerState.stamps[`${isl.id}_${lm.id}`];
           html += `
-            <div style="padding:8px 12px; border-radius:12px; border:2px dashed ${ok ? "#10b981" : "#475569"}; background:${ok ? "rgba(6,78,59,0.5)" : "rgba(30,41,59,0.5)"}; font-size:13px;">
+            <div style="padding:8px 12px; border-radius:12px; border:2px dashed ${ok ? "#10b981" : "#cbd5e1"}; background:${ok ? "#dcfce7" : "#f1f5f9"}; font-size:13px; font-weight:800; color:${ok ? "#065f46" : "#64748b"};">
               ${ok ? lm.icon : "🔒"} ${lm.name}
             </div>
           `;
@@ -1441,7 +1729,12 @@
           renderLeaderboardList(list);
         });
       } else {
-        renderLeaderboardList([{ name: playerState.name, score: playerState.score, stampsCount: Object.keys(playerState.stamps).length }]);
+        renderLeaderboardList([{
+          name: playerState.name,
+          avatar: playerState.avatar,
+          score: playerState.score,
+          stampsCount: Object.keys(playerState.stamps).length
+        }]);
       }
       document.getElementById("leaderboard-modal").classList.add("open");
     }
@@ -1453,9 +1746,9 @@
         return;
       }
       box.innerHTML = list.map((item, idx) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#0f172a; border-radius:12px; margin-bottom:8px; border:1px solid #334155;">
-          <div><strong>#${idx + 1} ${item.name}</strong> <span style="font-size:12px;color:#94a3b8;">（📮 ${item.stampsCount || 0} 枚郵票）</span></div>
-          <div style="color:#fbbf24; font-weight:900;">⭐ ${item.score} 分</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#f8fafc; border-radius:12px; margin-bottom:8px; border:2px solid #e2e8f0;">
+          <div><strong>#${idx + 1} ${item.avatar || "🧑‍🚀"} ${item.name}</strong> <span style="font-size:12px;color:#64748b;font-weight:800;">（📮 ${item.stampsCount || 0} 枚郵票）</span></div>
+          <div style="color:#d97706; font-weight:900;">⭐ ${item.score} 分</div>
         </div>
       `).join("");
     }
@@ -1463,6 +1756,12 @@
     function openProfileModal() {
       document.getElementById("input-player-name").value = playerState.name;
       document.getElementById("profile-modal").classList.add("open");
+    }
+
+    function selectAvatar(emoji) {
+      playerState.avatar = emoji;
+      document.getElementById("avatar-icon").textContent = emoji;
+      showToast(`已選擇角色頭像：${emoji}`);
     }
 
     function savePlayerName() {
@@ -1480,7 +1779,7 @@
     }
 
     // ==========================================
-    // 8. 教師管理後台（含既有島嶼批次貼入/匯入、地形氣候設定）
+    // 9. 教師管理後台（含既有島嶼批次貼入/匯入、地形切換、雲端同步）
     // ==========================================
     let batchTargetIslandIdx = null;
 
@@ -1516,13 +1815,13 @@
         return `
           <div class="island-manage-card">
             <div>
-              <strong style="font-size:15px; color:#38bdf8;">${isl.icon} [${isl.grade}] ${isl.name}</strong>
-              <div style="font-size:12px; color:#94a3b8; margin-top:3px;">
-                單元：${isl.unit} ｜ 總題數：<strong>${totalQ} 題</strong> ｜ 地形：${isl.terrain || "atoll"} ｜ 氣候：${isl.weather || "sunny"}
+              <strong style="font-size:15px; color:#0284c7;">${isl.icon} [${isl.grade}] ${isl.name}</strong>
+              <div style="font-size:12px; color:#475569; margin-top:3px; font-weight:700;">
+                單元：${isl.unit} ｜ 總題數：<strong style="color:#059669;">${totalQ} 題</strong> ｜ 氣候：${isl.weather || "sunny"}
               </div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-              <select class="form-control" style="padding:5px 8px; font-size:12px;" onchange="updateIslandTerrain(${idx}, this.value)" title="切換地形">
+              <select class="form-control" style="padding:5px 8px; font-size:12px;" onchange="updateIslandTerrain(${idx}, this.value)" title="自由切換 3D 地形">
                 <option value="atoll" ${isl.terrain === "atoll" ? "selected" : ""}>🏝️ 環礁風車海灣</option>
                 <option value="volcano" ${isl.terrain === "volcano" ? "selected" : ""}>🌋 雙峰火山島</option>
                 <option value="plateau" ${isl.terrain === "plateau" ? "selected" : ""}>🏛️ 階梯陽光高原</option>
@@ -1540,8 +1839,8 @@
     function updateIslandTerrain(idx, newTerrain) {
       islandsData[idx].terrain = newTerrain;
       pushIslandsToCloud();
-      if (idx === currentIslandIdx) build3DIsland(islandsData[idx]);
-      showToast(`🗻 已更新「${islandsData[idx].name}」3D 地形！`);
+      rebuildAll3DIslands();
+      showToast(`🗻 已更新「${islandsData[idx].name}」3D 地形地貌！`);
     }
 
     function openBatchImportForIsland(idx) {
@@ -1568,7 +1867,6 @@
       reader.readAsText(file, "UTF-8");
     }
 
-    // 通用題庫文字解析器（相容單選、ORDER、GROUP、FILL）
     function parseQuestionLines(rawText) {
       const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       const parsedByLm = { 1: [], 2: [], 3: [], 4: [], 5: [] };
@@ -1583,13 +1881,7 @@
         const tag = (parts[1] || "").toUpperCase();
         if (tag === "ORDER" && parts.length >= 4) {
           const items = parts[3].split(";;").map((s) => s.trim()).filter(Boolean);
-          parsedByLm[lmId].push({
-            type: "ORDER",
-            q: parts[2],
-            items,
-            hint: parts[4] || "",
-            exp: parts[5] || ""
-          });
+          parsedByLm[lmId].push({ type: "ORDER", q: parts[2], items, hint: parts[4] || "", exp: parts[5] || "" });
           count++;
         } else if (tag === "GROUP" && parts.length >= 4) {
           const groups = {};
@@ -1601,26 +1893,13 @@
               groups[gName] = gItems;
             }
           });
-          parsedByLm[lmId].push({
-            type: "GROUP",
-            q: parts[2],
-            groups,
-            hint: parts[4] || "",
-            exp: parts[5] || ""
-          });
+          parsedByLm[lmId].push({ type: "GROUP", q: parts[2], groups, hint: parts[4] || "", exp: parts[5] || "" });
           count++;
         } else if (tag === "FILL" && parts.length >= 4) {
           const ansList = parts[3].split(",").map((s) => s.trim()).filter(Boolean);
-          parsedByLm[lmId].push({
-            type: "FILL",
-            q: parts[2],
-            ansList,
-            hint: parts[4] || "",
-            exp: parts[5] || ""
-          });
+          parsedByLm[lmId].push({ type: "FILL", q: parts[2], ansList, hint: parts[4] || "", exp: parts[5] || "" });
           count++;
         } else if (parts.length >= 6) {
-          // 單選題：地標 | 題目 | A | B | C | 答案 | 提示 | 詳解
           parsedByLm[lmId].push({
             type: "MC",
             q: parts[1],
@@ -1662,8 +1941,7 @@
       }
 
       pushIslandsToCloud();
-      renderIslandSwitcher();
-      renderLandmarkDock();
+      renderAllUI();
       renderAdminIslandsList();
       closeBatchImport();
       showToast(`✅ 成功${mode === "replace" ? "覆蓋更新" : "追加匯入"} ${count} 道題目至「${isl.name}」！`);
@@ -1705,6 +1983,7 @@
         unit,
         icon,
         color: "#0284c7",
+        blimpColor: 0x0284c7,
         terrain,
         weather,
         landmarks
@@ -1712,9 +1991,9 @@
 
       currentIslandIdx = islandsData.length - 1;
       pushIslandsToCloud();
-      renderIslandSwitcher();
-      renderLandmarkDock();
-      build3DIsland(islandsData[currentIslandIdx]);
+      renderAllUI();
+      rebuildAll3DIslands();
+      focusIslandCamera(currentIslandIdx, false);
       renderAdminIslandsList();
       closeModal("admin-modal");
       showToast(`🎉 成功建立新島嶼「${name}」（共 ${count} 題）並同步全班！`);
@@ -1728,9 +2007,9 @@
       const removed = islandsData.splice(idx, 1)[0];
       if (currentIslandIdx >= islandsData.length) currentIslandIdx = 0;
       pushIslandsToCloud();
-      renderIslandSwitcher();
-      renderLandmarkDock();
-      build3DIsland(islandsData[currentIslandIdx]);
+      renderAllUI();
+      rebuildAll3DIslands();
+      focusIslandCamera(currentIslandIdx, false);
       renderAdminIslandsList();
       showToast(`🗑️ 已刪除「${removed.name}」`);
     }
@@ -1739,17 +2018,16 @@
       islandsData = JSON.parse(JSON.stringify(DEFAULT_ISLANDS));
       currentIslandIdx = 0;
       pushIslandsToCloud();
-      renderIslandSwitcher();
-      renderLandmarkDock();
-      build3DIsland(islandsData[0]);
+      renderAllUI();
+      rebuildAll3DIslands();
+      focusIslandCamera(0, false);
       renderAdminIslandsList();
-      showToast("🔄 已重置為預設四大島嶼（含三上＆四上完整 65 題）！");
+      showToast("🔄 已重置為預設四大島嶼（每島 20 題・共 80 題完整題庫）！");
     }
 
     function saveFirebaseConfig() {
       const raw = document.getElementById("firebase-config-input").value.trim();
       try {
-        // 支援貼入 const firebaseConfig = { ... }; 或純 JSON
         const jsonMatch = raw.match(/\{[\s\S]*\}/);
         if (!jsonMatch) throw new Error("格式錯誤");
         const cfg = Function('"use strict";return (' + jsonMatch[0] + ')')();
@@ -1771,7 +2049,6 @@
           `let embeddedFirebaseConfig = ${JSON.stringify(cfg)};`
         );
       }
-      // 同步把當前最新的 islandsData 寫入預設值，確保下載檔永遠保存最新題庫
       htmlSource = htmlSource.replace(
         /const DEFAULT_ISLANDS = \[[\s\S]*?\n    \];/,
         `const DEFAULT_ISLANDS = ${JSON.stringify(islandsData, null, 2)};`
@@ -1779,18 +2056,16 @@
       const blob = new Blob(["<!DOCTYPE html>\n" + htmlSource], { type: "text/html;charset=utf-8" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "3D自然科學冒險島_完整綁定版.html";
+      a.download = "3D自然科學冒險島_80題完整綁定版.html";
       a.click();
-      showToast("💾 已下載包含最新四大島嶼與雲端設定的 HTML 備份檔！");
+      showToast("💾 已下載包含最新 80 題四大島嶼與雲端設定的 HTML 備份檔！");
     }
 
     // ==========================================
-    // 9. 啟動初始化
+    // 10. 啟動初始化
     // ==========================================
     window.addEventListener("DOMContentLoaded", () => {
-      renderHUD();
-      renderIslandSwitcher();
-      renderLandmarkDock();
+      renderAllUI();
       init3DScene();
 
       const savedCfg = embeddedFirebaseConfig || JSON.parse(localStorage.getItem("sci3d_firebase_cfg") || "null");
