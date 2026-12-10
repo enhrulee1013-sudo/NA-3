@@ -1258,7 +1258,7 @@
         const signMat = new THREE.SpriteMaterial({ map: signTex, transparent: true, depthWrite: false });
         const signSprite = new THREE.Sprite(signMat);
         signSprite.scale.set(9.2, 3.25, 1);
-        signSprite.position.set(0, -8.3, 0.4);
+        signSprite.position.set(0, -18.3, 0.4);
         signSprite.renderOrder = 10;
         signSprite.userData = { action: "switch_island", islandIdx: islIdx };
         blimpGroup.add(signSprite);
