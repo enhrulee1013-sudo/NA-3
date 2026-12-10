@@ -18,6 +18,95 @@
     html, body { width: 100%; height: 100%; overflow: hidden; background: #22d3ee; color: #1e293b; user-select: none; }
     #canvas-container { position: fixed; inset: 0; z-index: 1; }
 
+
+    /* Full-Screen Original Login Portal (還原截圖三步驟登入卡片) */
+    #login-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.36); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    #login-overlay.hidden { display: none; }
+    .login-card {
+      background: #ffffff; border: 4px solid #facc15; border-radius: 26px;
+      width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto;
+      padding: 22px 26px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+      animation: popIn 0.25s ease-out;
+    }
+    .login-top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; margin-bottom: 12px;
+    }
+    .login-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge-gold { background: #fef3c7; color: #92400e; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 900; }
+    .badge-green { background: #dcfce7; color: #166534; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; gap: 5px; }
+    .login-main-title { font-size: 26px; font-weight: 900; color: #0f172a; margin-bottom: 4px; }
+    .login-sub-title { font-size: 13px; color: #64748b; font-weight: 700; margin-bottom: 16px; }
+
+    .step-section {
+      border: 2px solid #e2e8f0; border-radius: 18px; padding: 12px 14px;
+      margin-bottom: 12px; background: #f8fafc;
+    }
+    .step-section.step-blue { border-color: #bae6fd; background: #f0f9ff; }
+    .step-section.step-amber { border-color: #fde68a; background: #fffbeb; }
+    .step-heading { font-size: 13px; font-weight: 900; color: #0369a1; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .step-amber .step-heading { color: #b45309; }
+
+    .island-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .island-opt-card {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px;
+      padding: 10px 12px; cursor: pointer; transition: all 0.18s;
+      display: flex; align-items: center; gap: 10px; text-align: left;
+    }
+    .island-opt-card:hover { border-color: #0284c7; transform: translateY(-1px); }
+    .island-opt-card.selected {
+      border: 2.5px solid #0284c7; background: #e0f2fe;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.18);
+    }
+    .island-opt-icon { font-size: 26px; }
+    .island-opt-meta { display: flex; flex-direction: column; gap: 2px; }
+    .island-opt-title { font-size: 14px; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .grade-pill { background: #e0f2fe; color: #0369a1; font-size: 11px; padding: 1px 6px; border-radius: 6px; font-weight: 800; }
+    .new-pill { background: #10b981; color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 999px; font-weight: 900; }
+    .island-opt-sub { font-size: 11px; color: #64748b; font-weight: 700; }
+
+    .identity-grid { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 10px; }
+    .id-field { display: flex; flex-direction: column; gap: 4px; }
+    .id-field label { font-size: 12px; font-weight: 800; color: #475569; }
+    .id-field input {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 11px;
+      padding: 8px 11px; font-size: 14px; font-weight: 900; color: #0f172a; width: 100%;
+    }
+    .id-field input:focus { outline: none; border-color: #0284c7; }
+
+    .career-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .career-card {
+      background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px;
+      padding: 12px 10px; text-align: center; cursor: pointer; transition: all 0.18s;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .career-card:hover { border-color: #f59e0b; transform: translateY(-2px); }
+    .career-card.selected {
+      border: 2.5px solid #f59e0b; background: #fef3c7;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.22);
+    }
+    .career-icon { font-size: 28px; }
+    .career-title { font-size: 14px; font-weight: 900; color: #0f172a; }
+    .career-desc { font-size: 11px; color: #64748b; font-weight: 700; line-height: 1.35; }
+
+    .btn-launch-sail {
+      width: 100%; margin-top: 6px;
+      background: linear-gradient(135deg, #10b981, #059669); color: #ffffff;
+      border: none; border-radius: 14px; padding: 13px 20px;
+      font-size: 16px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+      transition: all 0.18s; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-launch-sail:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+    @media (max-width: 640px) {
+      .island-select-grid, .identity-grid, .career-grid { grid-template-columns: 1fr; }
+    }
+
     /* Top Left Player Card & Sail Bar (還原截圖白底高質感卡片風格) */
     #top-left-panel {
       position: fixed; top: 12px; left: 12px; z-index: 20;
@@ -234,15 +323,80 @@
   <div id="lightning-flash"></div>
   <div id="toast"></div>
 
-  <!-- Top Left: Player Profile + Multi-Island Sail Switcher -->
+  <!-- Original 3-Step Login Overlay (保留原本登入方式) -->
+  <div id="login-overlay">
+    <div class="login-card">
+      <div class="login-top-bar">
+        <div class="login-badges">
+          <span class="badge-gold">🏆 3D 科學冒險島群</span>
+          <span class="badge-green"><span class="sync-dot online" id="login-sync-dot"></span> <span id="login-sync-text">Firebase 雲端多人同步中</span></span>
+        </div>
+        <button class="btn-top admin-btn" style="padding:5px 11px; font-size:12px;" onclick="openAdminModal()">🔐 教師管理後台</button>
+      </div>
+
+      <div class="login-main-title">3D 科學冒險島群：多題型互動探險版</div>
+      <div class="login-sub-title">建立探險家角色，駕駛帆船穿梭多座 3D 科學島嶼，挑戰選擇、排序、分類與密碼解密關卡！</div>
+
+      <!-- 步驟一：選擇首航登陸島嶼 -->
+      <div class="step-section step-blue">
+        <div class="step-heading" id="login-step1-title">⛵ 步驟一：選擇首航登陸島嶼（目前共有 4 座島嶼）</div>
+        <div class="island-select-grid" id="login-island-grid"></div>
+      </div>
+
+      <!-- 步驟二：登錄探險家身分 -->
+      <div class="step-section">
+        <div class="step-heading" style="color:#334155;">🪪 步驟二：登錄探險家身分</div>
+        <div class="identity-grid">
+          <div class="id-field">
+            <label>班級</label>
+            <input type="text" id="login-class" placeholder="例如：401 或 701" />
+          </div>
+          <div class="id-field">
+            <label>座號</label>
+            <input type="text" id="login-seat" placeholder="例如：1" />
+          </div>
+          <div class="id-field">
+            <label>探險家姓名</label>
+            <input type="text" id="login-name" placeholder="請輸入姓名..." onkeydown="if(event.key==='Enter') startAdventureFromLogin()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 步驟三：選擇探險職業 -->
+      <div class="step-section step-amber">
+        <div class="step-heading">🎒 步驟三：選擇探險職業（影響 3D 角色造型與專屬技能！）</div>
+        <div class="career-grid" id="login-career-grid">
+          <div class="career-card selected" data-career="自然觀察家" data-icon="🔭" onclick="selectLoginCareer(this)">
+            <div class="career-icon">🔭</div>
+            <div class="career-title">自然觀察家</div>
+            <div class="career-desc">藍色探險服<br/>每題 2 次提示</div>
+          </div>
+          <div class="career-card" data-career="叢林尋寶家" data-icon="🧭" onclick="selectLoginCareer(this)">
+            <div class="career-icon">🧭</div>
+            <div class="career-title">叢林尋寶家</div>
+            <div class="career-desc">橘色探險服<br/>寶箱雙倍星星</div>
+          </div>
+          <div class="career-card" data-career="小小發明家" data-icon="⚙️" onclick="selectLoginCareer(this)">
+            <div class="career-icon">⚙️</div>
+            <div class="career-title">小小發明家</div>
+            <div class="career-desc">金黃探險服<br/>答錯護盾 1 次</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-launch-sail" onclick="startAdventureFromLogin()">⛵ 揚帆登陸 3D 冒險島！</button>
+    </div>
+  </div>
+
+  <!-- Top Left: Player Profile + Multi-Island Sail Switcher (完全還原左上角玩家訊息卡片) -->
   <div id="top-left-panel">
     <div class="player-card">
-      <div class="avatar-badge" id="avatar-icon">🧑‍🚀</div>
+      <div class="avatar-badge" id="avatar-icon">🔭</div>
       <div class="player-info-main">
         <div class="player-name-row">
-          <span id="player-name-display">科學探險家</span>
-          <span class="role-tag">自然探險家</span>
-          <span class="sync-dot" id="sync-dot" title="雲端同步狀態"></span>
+          <span id="player-name-display">701班 1號 李曉千</span>
+          <span class="role-tag" id="player-career-display">自然觀察家</span>
+          <span class="sync-dot online" id="sync-dot" title="雲端同步狀態"></span>
         </div>
         <div class="player-stats-row">
           <span>⭐ 星星：<strong id="score-display" style="color:#d97706;">0</strong></span>
@@ -317,26 +471,37 @@
 
   <!-- Profile / Avatar Modal -->
   <div class="modal-backdrop" id="profile-modal">
-    <div class="modal-card" style="max-width:440px;">
+    <div class="modal-card" style="max-width:500px;">
       <div class="modal-header">
-        <div class="modal-title">👤 設定探險家名稱與角色</div>
+        <div class="modal-title">👤 切換探險家身分與職業</div>
         <button class="btn-close" onclick="closeModal('profile-modal')">✕</button>
       </div>
-      <div class="form-group">
-        <label>選擇探險家頭像</label>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="avatar-picker">
-          <button type="button" class="btn-top" onclick="selectAvatar('🧑‍🚀')">🧑‍🚀 太空員</button>
-          <button type="button" class="btn-top" onclick="selectAvatar('🧑‍🔬')">🧑‍🔬 科學家</button>
-          <button type="button" class="btn-top" onclick="selectAvatar('🦊')">🦊 好奇狐</button>
-          <button type="button" class="btn-top" onclick="selectAvatar('🦉')">🦉 博士鴞</button>
-          <button type="button" class="btn-top" onclick="selectAvatar('🤖')">🤖 機器人</button>
+      <div class="identity-grid" style="margin-bottom:12px;">
+        <div class="id-field">
+          <label>班級</label>
+          <input type="text" id="edit-class" placeholder="701" />
+        </div>
+        <div class="id-field">
+          <label>座號</label>
+          <input type="text" id="edit-seat" placeholder="1" />
+        </div>
+        <div class="id-field">
+          <label>探險家姓名</label>
+          <input type="text" id="edit-name" placeholder="輸入姓名..." />
         </div>
       </div>
       <div class="form-group">
-        <label>班級座號與姓名（例如：401 王小明）</label>
-        <input type="text" id="input-player-name" class="form-control" placeholder="輸入你的探險家代號..." />
+        <label>選擇探險職業</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" id="avatar-picker">
+          <button type="button" class="btn-top" onclick="selectEditCareer('自然觀察家', '🔭')">🔭 自然觀察家</button>
+          <button type="button" class="btn-top" onclick="selectEditCareer('叢林尋寶家', '🧭')">🧭 叢林尋寶家</button>
+          <button type="button" class="btn-top" onclick="selectEditCareer('小小發明家', '⚙️')">⚙️ 小小發明家</button>
+        </div>
       </div>
-      <button class="btn-primary" style="width:100%;" onclick="savePlayerName()">💾 儲存並繼續冒險</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn-primary" style="flex:1;" onclick="savePlayerName()">💾 儲存並更新左上角資料</button>
+        <button class="btn-primary btn-secondary" onclick="reopenLoginOverlay()">⛵ 返回登入首頁</button>
+      </div>
     </div>
   </div>
 
@@ -725,13 +890,21 @@
     let currentIslandIdx = 2; // 預設聚焦在四上聲光奇幻島（並可一眼看見周圍所有島嶼與飛船看板）
     if (currentIslandIdx >= islandsData.length) currentIslandIdx = 0;
 
-    let playerState = JSON.parse(localStorage.getItem("sci3d_player_v3")) || {
-      name: "科學探險家",
-      avatar: "🧑‍🚀",
+    let playerState = JSON.parse(localStorage.getItem("sci3d_player_v4")) || {
+      classNum: "701",
+      seatNum: "1",
+      rawName: "李曉千",
+      name: "701班 1號 李曉千",
+      career: "自然觀察家",
+      avatar: "🔭",
       score: 0,
       stamps: {},
-      chests: {}
+      chests: {},
+      shieldUsed: {}
     };
+    let selectedLoginIslandIdx = 0;
+    let selectedLoginCareer = "自然觀察家";
+    let selectedLoginIcon = "🔭";
 
     let embeddedFirebaseConfig = null;
     let firebaseApp = null;
@@ -748,7 +921,7 @@
 
     function saveLocalState() {
       localStorage.setItem("sci3d_islands_v3", JSON.stringify(islandsData));
-      localStorage.setItem("sci3d_player_v3", JSON.stringify(playerState));
+      localStorage.setItem("sci3d_player_v4", JSON.stringify(playerState));
     }
 
     // ==========================================
@@ -796,10 +969,14 @@
         db.ref(".info/connected").on("value", (snap) => {
           isCloudConnected = !!snap.val();
           const dot = document.getElementById("sync-dot");
+          const loginDot = document.getElementById("login-sync-dot");
+          const loginText = document.getElementById("login-sync-text");
           if (dot) {
             dot.classList.toggle("online", isCloudConnected);
             dot.title = isCloudConnected ? "🟢 Firebase 雲端即時連線中" : "🟡 離線模式";
           }
+          if (loginDot) loginDot.classList.toggle("online", isCloudConnected);
+          if (loginText) loginText.textContent = isCloudConnected ? "Firebase 雲端多人同步中" : "本地離線探索模式（可隨時連線雲端）";
         });
 
         db.ref("sci3d/islands").on("value", (snap) => {
@@ -1622,9 +1799,92 @@
       renderLandmarkDock();
     }
 
+    function formatPlayerFullName(c, s, n) {
+      const cls = (c || "").trim();
+      const seat = (s || "").trim();
+      const nm = (n || "").trim() || "科學探險家";
+      if (cls && seat) return `${cls}班 ${seat}號 ${nm}`;
+      if (cls) return `${cls}班 ${nm}`;
+      if (seat) return `${seat}號 ${nm}`;
+      return nm;
+    }
+
+    function renderLoginIslands() {
+      const grid = document.getElementById("login-island-grid");
+      const titleEl = document.getElementById("login-step1-title");
+      if (!grid) return;
+      if (titleEl) titleEl.textContent = `⛵ 步驟一：選擇首航登陸島嶼（目前共有 ${islandsData.length} 座島嶼）`;
+      grid.innerHTML = islandsData.map((isl, idx) => {
+        const isSel = idx === selectedLoginIslandIdx;
+        const isNew = isl.grade && isl.grade.includes("四上");
+        return `
+          <div class="island-opt-card ${isSel ? "selected" : ""}" onclick="selectLoginIsland(${idx})">
+            <div class="island-opt-icon">${isl.icon || "🏝️"}</div>
+            <div class="island-opt-meta">
+              <div class="island-opt-title">
+                <span class="grade-pill">${isl.grade || "自然科"}</span>
+                <span>${isl.name}</span>
+                ${isNew ? '<span class="new-pill">NEW</span>' : ""}
+              </div>
+              <div class="island-opt-sub">單元：${isl.unit || "自然探索"}・${(isl.landmarks || []).length} 大地標</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectLoginIsland(idx) {
+      selectedLoginIslandIdx = idx;
+      renderLoginIslands();
+    }
+
+    function selectLoginCareer(el) {
+      document.querySelectorAll("#login-career-grid .career-card").forEach((c) => c.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedLoginCareer = el.getAttribute("data-career");
+      selectedLoginIcon = el.getAttribute("data-icon");
+    }
+
+    function startAdventureFromLogin() {
+      const cls = document.getElementById("login-class").value.trim();
+      const seat = document.getElementById("login-seat").value.trim();
+      const nm = document.getElementById("login-name").value.trim();
+      if (!nm) {
+        showToast("⚠️ 請先輸入探險家姓名再出發喔！");
+        document.getElementById("login-name").focus();
+        return;
+      }
+      playerState.classNum = cls;
+      playerState.seatNum = seat;
+      playerState.rawName = nm;
+      playerState.name = formatPlayerFullName(cls, seat, nm);
+      playerState.career = selectedLoginCareer;
+      playerState.avatar = selectedLoginIcon;
+
+      currentIslandIdx = selectedLoginIslandIdx < islandsData.length ? selectedLoginIslandIdx : 0;
+      document.getElementById("login-overlay").classList.add("hidden");
+
+      renderAllUI();
+      focusIslandCamera(currentIslandIdx, false);
+      pushScoreToCloud();
+      showToast(`⛵ 歡迎 ${playerState.name}（${playerState.career}）登陸【${islandsData[currentIslandIdx].name}】！`);
+    }
+
+    function reopenLoginOverlay() {
+      closeModal("profile-modal");
+      document.getElementById("login-class").value = playerState.classNum || "";
+      document.getElementById("login-seat").value = playerState.seatNum || "";
+      document.getElementById("login-name").value = playerState.rawName || "";
+      selectedLoginIslandIdx = currentIslandIdx;
+      renderLoginIslands();
+      document.getElementById("login-overlay").classList.remove("hidden");
+    }
+
     function renderHUD() {
-      document.getElementById("avatar-icon").textContent = playerState.avatar || "🧑‍🚀";
+      document.getElementById("avatar-icon").textContent = playerState.avatar || "🔭";
       document.getElementById("player-name-display").textContent = playerState.name;
+      const careerTag = document.getElementById("player-career-display");
+      if (careerTag) careerTag.textContent = playerState.career || "自然觀察家";
       document.getElementById("score-display").textContent = playerState.score;
 
       const curIsl = islandsData[currentIslandIdx];
@@ -1634,6 +1894,7 @@
 
       document.getElementById("island-stamp-display").textContent = `${curStamps}/${curIsl ? curIsl.landmarks.length : 5}`;
       document.getElementById("total-stamp-display").textContent = `${totalCollected}/${totalLms}`;
+      renderLoginIslands();
     }
 
     function renderSailBar() {
@@ -1687,11 +1948,12 @@
       }
       if (!playerState.chests[isl.id]) {
         playerState.chests[isl.id] = true;
-        playerState.score += 100;
+        const bonus = playerState.career === "叢林尋寶家" ? 200 : 100;
+        playerState.score += bonus;
         renderHUD();
         rebuildAll3DIslands();
         pushScoreToCloud();
-        showToast(`🎊 恭喜開啟「${isl.name}」榮譽寶箱！獲得 +100 星星獎勵！`);
+        showToast(`🎊 恭喜開啟「${isl.name}」榮譽寶箱！${playerState.career === "叢林尋寶家" ? "【叢林尋寶家雙倍技能發動】" : ""}獲得 +${bonus} 星星獎勵！`);
       } else {
         showToast(`🏆 你已經領取過「${isl.name}」的寶箱獎勵囉！可至郵票冊查看證書！`);
       }
@@ -2006,24 +2268,37 @@
     }
 
     function openProfileModal() {
-      document.getElementById("input-player-name").value = playerState.name;
+      document.getElementById("edit-class").value = playerState.classNum || "";
+      document.getElementById("edit-seat").value = playerState.seatNum || "";
+      document.getElementById("edit-name").value = playerState.rawName || "";
       document.getElementById("profile-modal").classList.add("open");
     }
 
-    function selectAvatar(emoji) {
+    function selectEditCareer(careerName, emoji) {
+      playerState.career = careerName;
       playerState.avatar = emoji;
       document.getElementById("avatar-icon").textContent = emoji;
-      showToast(`已選擇角色頭像：${emoji}`);
+      const careerTag = document.getElementById("player-career-display");
+      if (careerTag) careerTag.textContent = careerName;
+      showToast(`已選擇探險職業：${emoji} ${careerName}`);
     }
 
     function savePlayerName() {
-      const val = document.getElementById("input-player-name").value.trim();
-      if (!val) return;
-      playerState.name = val;
+      const cls = document.getElementById("edit-class").value.trim();
+      const seat = document.getElementById("edit-seat").value.trim();
+      const nm = document.getElementById("edit-name").value.trim();
+      if (!nm) {
+        showToast("⚠️ 請輸入探險家姓名！");
+        return;
+      }
+      playerState.classNum = cls;
+      playerState.seatNum = seat;
+      playerState.rawName = nm;
+      playerState.name = formatPlayerFullName(cls, seat, nm);
       renderHUD();
       pushScoreToCloud();
       closeModal("profile-modal");
-      showToast(`🧑‍🚀 歡迎探險家「${val}」！`);
+      showToast(`✅ 已更新左上角資訊：${playerState.name}（${playerState.career}）`);
     }
 
     function closeModal(id) {
@@ -2317,6 +2592,11 @@
     // 10. 啟動初始化
     // ==========================================
     window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("login-class").value = playerState.classNum || "701";
+      document.getElementById("login-seat").value = playerState.seatNum || "1";
+      document.getElementById("login-name").value = playerState.rawName || "李曉千";
+      selectedLoginCareer = playerState.career || "自然觀察家";
+      selectedLoginIcon = playerState.avatar || "🔭";
       renderAllUI();
       init3DScene();
 
