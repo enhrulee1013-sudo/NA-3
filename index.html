@@ -880,8 +880,8 @@
       ctx.strokeStyle = "#475569";
       ctx.lineWidth = 6;
       ctx.beginPath();
-      ctx.moveTo(110, 0); ctx.lineTo(110, 36);
-      ctx.moveTo(402, 0); ctx.lineTo(402, 36);
+      ctx.moveTo(110, 0); ctx.lineTo(110, 42);
+      ctx.moveTo(402, 0); ctx.lineTo(402, 42);
       ctx.stroke();
 
       // 外框卡片
@@ -1206,10 +1206,10 @@
           group.add(halo);
         });
 
-        // 還原原本空中飛船＋尾翼＋吊艙＋下方懸掛看板（絕不遮擋招牌、自然緩緩漂浮）
+        // 還原原本空中飛船＋尾翼＋吊艙＋下方懸掛看板（招牌距離拉大一倍至 y = -8.3）
         const blimpGroup = new THREE.Group();
-        blimpGroup.position.set(0, 15.2, -1.5);
-        blimpGroup.userData = { isBlimp: true, baseY: 15.2, phase: islIdx * 1.4 };
+        blimpGroup.position.set(0, 18.2, -1.5);
+        blimpGroup.userData = { isBlimp: true, baseY: 18.2, phase: islIdx * 1.4 };
 
         // 飛船主氣囊
         const hull = new THREE.Mesh(
@@ -1238,7 +1238,7 @@
         tailH.position.set(-4.3, 0, 0);
         blimpGroup.add(tailH);
 
-        // 飛船底部小吊艙
+        // 飛船底部小吊艙與加長雙懸掛細索
         const gondola = new THREE.Mesh(
           new THREE.BoxGeometry(1.6, 0.48, 0.65),
           new THREE.MeshLambertMaterial({ color: 0x334155 })
@@ -1246,12 +1246,19 @@
         gondola.position.set(0, -1.9, 0);
         blimpGroup.add(gondola);
 
-        // 懸掛看板（位於飛船正下方 y=-4.1，永遠面向鏡頭且不被船身遮擋）
+        const ropeMat = new THREE.MeshBasicMaterial({ color: 0x475569 });
+        [-2.3, 2.3].forEach((rx) => {
+          const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 5.2, 6), ropeMat);
+          rope.position.set(rx, -4.3, 0.2);
+          blimpGroup.add(rope);
+        });
+
+        // 懸掛看板（位於飛船正下方 y=-8.3，距離拉大一倍、絕不遮擋招牌）
         const signTex = createBlimpSignTexture(isl);
         const signMat = new THREE.SpriteMaterial({ map: signTex, transparent: true, depthWrite: false });
         const signSprite = new THREE.Sprite(signMat);
         signSprite.scale.set(9.2, 3.25, 1);
-        signSprite.position.set(0, -4.15, 0.4);
+        signSprite.position.set(0, -8.3, 0.4);
         signSprite.renderOrder = 10;
         signSprite.userData = { action: "switch_island", islandIdx: islIdx };
         blimpGroup.add(signSprite);
