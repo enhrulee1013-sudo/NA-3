@@ -1038,6 +1038,81 @@
       return preset[idx % preset.length];
     }
 
+    window.treeTopPerches = [];
+    window.seagulls = [];
+
+    function createSeagullMesh(scaleFactor) {
+      const gull = new THREE.Group();
+      const bodyMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+      const wingMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+      const tipMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+      const beakMat = new THREE.MeshLambertMaterial({ color: 0xf59e0b });
+
+      // 海鷗身體
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), bodyMat);
+      body.scale.set(0.85, 0.75, 1.75);
+      gull.add(body);
+
+      // 頭部與橘黃小嘴
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), bodyMat);
+      head.position.set(0, 0.16, 0.45);
+      gull.add(head);
+
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.24, 6), beakMat);
+      beak.rotation.x = Math.PI / 2;
+      beak.position.set(0, 0.14, 0.66);
+      gull.add(beak);
+
+      // 左翅（含深灰翅尖）
+      const leftWing = new THREE.Group();
+      const lwInner = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.05, 0.34), wingMat);
+      lwInner.position.set(-0.38, 0, 0);
+      const lwTip = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 0.24), tipMat);
+      lwTip.position.set(-0.88, 0, -0.04);
+      leftWing.add(lwInner, lwTip);
+      gull.add(leftWing);
+
+      // 右翅（含深灰翅尖）
+      const rightWing = new THREE.Group();
+      const rwInner = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.05, 0.34), wingMat);
+      rwInner.position.set(0.38, 0, 0);
+      const rwTip = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.04, 0.24), tipMat);
+      rwTip.position.set(0.88, 0, -0.04);
+      rightWing.add(rwInner, rwTip);
+      gull.add(rightWing);
+
+      gull.scale.setScalar(scaleFactor);
+      gull.userData = { leftWing, rightWing };
+      return gull;
+    }
+
+    function spawnSeagulls() {
+      window.seagulls = [];
+      const totalGulls = 18;
+      for (let i = 0; i < totalGulls; i++) {
+        const sizeScale = 0.55 + Math.random() * 0.85; // 大大小小的海鷗
+        const gull = createSeagullMesh(sizeScale);
+        const startX = (Math.random() - 0.5) * 130;
+        const startY = 4.5 + Math.random() * 9.5;
+        const startZ = (Math.random() - 0.5) * 110;
+        gull.position.set(startX, startY, startZ);
+
+        gull.userData.state = "fly"; // "fly" | "to_perch" | "perched"
+        gull.userData.targetPos = new THREE.Vector3(
+          (Math.random() - 0.5) * 130,
+          4.5 + Math.random() * 9.5,
+          (Math.random() - 0.5) * 110
+        );
+        gull.userData.speed = 0.07 + Math.random() * 0.06;
+        gull.userData.flapPhase = Math.random() * Math.PI * 2;
+        gull.userData.timer = 4 + Math.random() * 8;
+        gull.userData.perchIndex = -1;
+
+        worldGroup.add(gull);
+        window.seagulls.push(gull);
+      }
+    }
+
     function rebuildAll3DIslands() {
       while (worldGroup.children.length > 0) {
         worldGroup.remove(worldGroup.children[0]);
@@ -1045,6 +1120,7 @@
       windmillBlades = [];
       floatingObjects = [];
       interactiveTargets = [];
+      window.treeTopPerches = [];
 
       islandsData.forEach((isl, islIdx) => {
         const pos = getIslandPosition(isl, islIdx);
@@ -1138,22 +1214,52 @@
           windmillBlades.push(blades);
         }
 
-        // 裝飾低多邊形彩樹（還原截圖視覺風格）
-        const treeColors = [0xf97316, 0xeab308, 0x22c55e, 0x38bdf8];
-        for (let tr = 0; tr < 6; tr++) {
-          const tang = (tr / 6) * Math.PI * 2 + 0.35;
-          const tx = Math.cos(tang) * 10.6;
-          const tz = Math.sin(tang) * 10.6;
-          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.2, 8), new THREE.MeshLambertMaterial({ color: 0x92400e }));
-          trunk.position.set(tx, 1.2, tz);
+        // 1層、2層、3層圓錐多層次彩樹（顏色深淺各異，並記錄樹頂供海鷗停棲）
+        const treePalettes = [
+          [0x15803d, 0x22c55e, 0x86efac], // 翠綠深淺漸層
+          [0xc2410c, 0xf97316, 0xfdba74], // 暖橘深淺漸層
+          [0xa16207, 0xeab308, 0xfef08a], // 金黃深淺漸層
+          [0x0369a1, 0x0ea5e9, 0x7dd3fc], // 海藍深淺漸層
+          [0x0f766e, 0x14b8a6, 0x99f6e4], // 青綠深淺漸層
+          [0xb91c1c, 0xef4444, 0xfca5a5]  // 珊瑚紅深淺漸層
+        ];
+        const glacierPalettes = [
+          [0x7dd3fc, 0xbae6fd, 0xf0f9ff],
+          [0x38bdf8, 0xe0f2fe, 0xffffff]
+        ];
+        for (let tr = 0; tr < 7; tr++) {
+          const tang = (tr / 7) * Math.PI * 2 + 0.35;
+          const radiusOffset = 9.8 + (tr % 2) * 1.1;
+          const tx = Math.cos(tang) * radiusOffset;
+          const tz = Math.sin(tang) * radiusOffset;
+          const layers = (tr % 3) + 1; // 1層、2層、3層圓錐交錯
+          const pal = terrain === "glacier"
+            ? glacierPalettes[tr % glacierPalettes.length]
+            : treePalettes[(tr + islIdx) % treePalettes.length];
+
+          const trunkH = 1.0 + layers * 0.25;
+          const trunk = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.2, 0.3, trunkH, 8),
+            new THREE.MeshLambertMaterial({ color: 0x78350f })
+          );
+          trunk.position.set(tx, 0.6 + trunkH * 0.5, tz);
           group.add(trunk);
 
-          const crown = new THREE.Mesh(
-            new THREE.ConeGeometry(1.15, 2.5, 8),
-            new THREE.MeshLambertMaterial({ color: terrain === "glacier" ? 0xe0f2fe : treeColors[tr % treeColors.length] })
-          );
-          crown.position.set(tx, 2.8, tz);
-          group.add(crown);
+          let curY = 0.6 + trunkH;
+          for (let lv = 0; lv < layers; lv++) {
+            const r = 1.25 - lv * 0.26;
+            const h = 1.75 - lv * 0.22;
+            const shadeColor = pal[Math.min(lv, pal.length - 1)];
+            const crown = new THREE.Mesh(
+              new THREE.ConeGeometry(r, h, 9),
+              new THREE.MeshLambertMaterial({ color: shadeColor })
+            );
+            crown.position.set(tx, curY + h * 0.45, tz);
+            group.add(crown);
+            curY += h * 0.68;
+          }
+          // 記錄樹頂世界座標供海鷗降落停棲
+          window.treeTopPerches.push(new THREE.Vector3(pos.x + tx, curY + 0.32, pos.z + tz));
         }
 
         // 中央島嶼榮譽寶箱
@@ -1167,13 +1273,35 @@
         group.add(chest);
         interactiveTargets.push(chest);
 
-        // 5 座互動地標幾何建築 + 光環
+        // 5 座互動地標幾何建築：每個關卡顏色互不相同，且避開與該座島嶼相同色系
+        const candidateColors = [
+          { hex: 0xef4444, hue: 0 },   // 鮮紅
+          { hex: 0xf97316, hue: 25 },  // 亮橘
+          { hex: 0xeab308, hue: 48 },  // 金黃
+          { hex: 0x10b981, hue: 155 }, // 翡翠綠
+          { hex: 0x06b6d4, hue: 190 }, // 湖水青
+          { hex: 0x3b82f6, hue: 220 }, // 寶石藍
+          { hex: 0x8b5cf6, hue: 262 }, // 紫羅蘭
+          { hex: 0xec4899, hue: 330 }  // 桃粉紅
+        ];
+        const islandHSL = {};
+        mainColor.getHSL(islandHSL);
+        const islandHueDeg = (islandHSL.h || 0) * 360;
+        // 過濾掉與該座島嶼色相太接近的顏色，確保每個關卡都與島嶼顏色不同且彼此互異
+        const distinctStageColors = candidateColors.filter((c) => {
+          const diff = Math.min(Math.abs(c.hue - islandHueDeg), 360 - Math.abs(c.hue - islandHueDeg));
+          return diff > 35;
+        });
+
         const lms = isl.landmarks || [];
         lms.forEach((lm, lmIdx) => {
           const ang = (lmIdx / lms.length) * Math.PI * 2 - Math.PI / 2;
           const rx = Math.cos(ang) * 7.8;
           const rz = Math.sin(ang) * 7.8;
           const isCleared = !!playerState.stamps[`${isl.id}_${lm.id}`];
+
+          const stageColorObj = distinctStageColors[(lmIdx + islIdx * 2) % distinctStageColors.length];
+          const stageColorHex = stageColorObj ? stageColorObj.hex : 0xf43f5e;
 
           const geoList = [
             new THREE.OctahedronGeometry(1.15, 0),
@@ -1185,9 +1313,10 @@
           const mesh = new THREE.Mesh(
             geoList[lmIdx % geoList.length],
             new THREE.MeshPhongMaterial({
-              color: isCleared ? 0x10b981 : mainColor,
-              emissive: isCleared ? 0x059669 : 0x000000,
-              emissiveIntensity: 0.35
+              color: stageColorHex,
+              emissive: isCleared ? 0x10b981 : stageColorHex,
+              emissiveIntensity: isCleared ? 0.35 : 0.14,
+              shininess: 70
             })
           );
           mesh.position.set(rx, 2.8, rz);
@@ -1196,17 +1325,17 @@
           interactiveTargets.push(mesh);
           floatingObjects.push(mesh);
 
-          // 頭頂光環
+          // 頭頂光環（通關轉為翡翠綠光環，未通關為金色光環，保留獨特關卡本色）
           const halo = new THREE.Mesh(
-            new THREE.TorusGeometry(0.85, 0.1, 8, 24),
-            new THREE.MeshBasicMaterial({ color: isCleared ? 0x34d399 : 0xfde047 })
+            new THREE.TorusGeometry(0.85, 0.11, 8, 24),
+            new THREE.MeshBasicMaterial({ color: isCleared ? 0x10b981 : 0xfde047 })
           );
           halo.rotation.x = Math.PI / 2;
           halo.position.set(rx, 4.6, rz);
           group.add(halo);
         });
 
-        // 還原原本空中飛船＋尾翼＋吊艙＋下方懸掛看板（招牌距離拉大一倍至 y = ）
+        // 還原原本空中飛船＋尾翼＋吊艙＋下方懸掛看板（招牌距離拉大一倍至 y = -8.3）
         const blimpGroup = new THREE.Group();
         blimpGroup.position.set(0, 18.2, -1.5);
         blimpGroup.userData = { isBlimp: true, baseY: 18.2, phase: islIdx * 1.4 };
@@ -1258,7 +1387,7 @@
         const signMat = new THREE.SpriteMaterial({ map: signTex, transparent: true, depthWrite: false });
         const signSprite = new THREE.Sprite(signMat);
         signSprite.scale.set(9.2, 3.25, 1);
-        signSprite.position.set(0, -9.3, 0.4);
+        signSprite.position.set(0, -8.3, 0.4);
         signSprite.renderOrder = 10;
         signSprite.userData = { action: "switch_island", islandIdx: islIdx };
         blimpGroup.add(signSprite);
@@ -1267,6 +1396,9 @@
         group.add(blimpGroup);
         floatingObjects.push(blimpGroup);
       });
+
+      // 生成海面上大大小小隨機飛翔與停棲樹梢的海鷗
+      spawnSeagulls();
     }
 
     function focusIslandCamera(idx, instant = false) {
@@ -1384,6 +1516,67 @@
       if (window.skyClouds) {
         window.skyClouds.forEach((cl) => {
           cl.position.x = cl.userData.baseX + Math.sin(t * 0.15 + cl.userData.phase) * 6.0;
+        });
+      }
+
+      // 海鷗隨機飛翔與停在島嶼樹梢動畫
+      if (window.seagulls && window.seagulls.length > 0) {
+        window.seagulls.forEach((gull) => {
+          const ud = gull.userData;
+          ud.timer -= 0.016;
+
+          if (ud.state === "perched") {
+            // 停在樹梢上偶爾輕微轉頭張望，翅膀收攏
+            ud.leftWing.rotation.z = -0.25;
+            ud.rightWing.rotation.z = 0.25;
+            gull.rotation.y += Math.sin(t * 1.5 + ud.flapPhase) * 0.008;
+            if (ud.timer <= 0) {
+              ud.state = "fly";
+              ud.perchIndex = -1;
+              ud.timer = 6 + Math.random() * 10;
+              ud.targetPos.set(
+                (Math.random() - 0.5) * 130,
+                5.0 + Math.random() * 9.0,
+                (Math.random() - 0.5) * 110
+              );
+            }
+          } else {
+            // 飛行中：自然拍動雙翅
+            const flap = Math.sin(t * 9.5 + ud.flapPhase) * 0.52;
+            ud.leftWing.rotation.z = flap;
+            ud.rightWing.rotation.z = -flap;
+
+            const dirVec = new THREE.Vector3().subVectors(ud.targetPos, gull.position);
+            const dist = dirVec.length();
+
+            if (dist < 0.45) {
+              if (ud.state === "to_perch") {
+                ud.state = "perched";
+                gull.position.copy(ud.targetPos);
+                ud.timer = 4 + Math.random() * 7; // 停在樹上休息 4~11 秒
+              } else {
+                // 抵達空中航點，約 35% 機率決定飛去島嶼樹梢停棲休息
+                if (window.treeTopPerches.length > 0 && Math.random() < 0.35) {
+                  const pIdx = Math.floor(Math.random() * window.treeTopPerches.length);
+                  ud.state = "to_perch";
+                  ud.perchIndex = pIdx;
+                  ud.targetPos.copy(window.treeTopPerches[pIdx]);
+                } else {
+                  ud.targetPos.set(
+                    (Math.random() - 0.5) * 130,
+                    4.5 + Math.random() * 9.5,
+                    (Math.random() - 0.5) * 110
+                  );
+                }
+              }
+            } else {
+              dirVec.normalize();
+              const moveSpeed = ud.state === "to_perch" ? ud.speed * 0.85 : ud.speed;
+              gull.position.addScaledVector(dirVec, moveSpeed);
+              const lookTarget = new THREE.Vector3().addVectors(gull.position, dirVec);
+              gull.lookAt(lookTarget);
+            }
+          }
         });
       }
 
